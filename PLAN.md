@@ -72,6 +72,8 @@ Errors share one shape: `{ error: { code, message } }`. Client-supplied `reviewe
 | D10 | Units such as GiB use the secondary text color, not the spec's muted gray | The muted gray has a contrast of 2.71:1; 4.5:1 is the usual minimum |
 | D11 | Each component fetches its own data and shows its own error; any Retry reloads everything that failed. If the summary failed too, as when the server is down, the charts are left out so there's only one error | A failed range change shouldn't hide a table that loaded |
 | D12 | Chart value axes start at 0 | Small movements would otherwise look dramatic. The trade-off is a flatter line |
+| D13 | The saved review sits in the drawer's fixed footer, where the review form goes for other volumes | It stays visible without scrolling past the charts, and saving replaces the form in place |
+| D14 | On windows wider than 900 px the drawer doesn't block the page: clicking another Volume ID swaps its contents, and only Close or Escape dismisses it. Narrower windows keep it modal | The spec says "modal", but the brief describes opening another volume while a note is unsaved, and the brief wins on behavior. It's also faster for reviewing several volumes |
 
 ## Core slices
 
@@ -125,7 +127,7 @@ Review endpoint, form, and updates across the page.
 - **A18** Only the review fields change; every other field stays identical.
 - **A19** After a save, the table, drawer and count update: 10 becomes 9. Refreshing the browser keeps the review.
 - **A20** Submission is disabled while saving. A failed save keeps the note and allows retry.
-- **A21** Closing the drawer or opening another volume discards the draft. A save that finishes late never affects another volume's drawer.
+- **A21** Closing the drawer or clicking straight to another volume discards the draft. A save that finishes late never affects another volume's drawer.
 - **Check:** API tests, plus a browser pass through each reference state.
 - **From review:** return 400 for malformed JSON, which currently falls through to a 500. Update the table from the save response, because a failed background refresh is silent. Set `networkMode: 'always'` for saves too.
 
@@ -171,5 +173,6 @@ O4 adds a stored value beyond the core's "save only" list, so it stays out until
 | S1 | Done |
 | S2 | Done |
 | S3 | Done |
-| S4 to S6 | Not started |
+| S4 | Done |
+| S5 and S6 | Not started |
 | S7 to S9 | Not started, waiting for the core gate |

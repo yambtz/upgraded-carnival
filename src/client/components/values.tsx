@@ -1,9 +1,7 @@
 import { Check, Info } from 'lucide-react'
 import type { Eligibility } from '../../shared/constants.ts'
-import { formatNumber, formatPercent } from '../format.ts'
+import { formatNumber, formatPercent, MISSING, orMissing } from '../format.ts'
 import styles from './values.module.css'
-
-const MISSING = 'N/A'
 
 export function Size({ gib }: { gib: number | null }) {
   if (gib === null) return MISSING
@@ -15,7 +13,7 @@ export function Size({ gib }: { gib: number | null }) {
 }
 
 export function Percent({ value }: { value: number | null }) {
-  return value === null ? MISSING : formatPercent(value)
+  return orMissing(value, formatPercent)
 }
 
 export function InstanceId({ id }: { id: string | null }) {

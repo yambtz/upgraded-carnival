@@ -3,7 +3,9 @@ import type {
   ApiErrorResponse,
   FleetUtilizationResponse,
   SummaryResponse,
+  VolumeDetails,
   VolumeListResponse,
+  VolumeUtilizationResponse,
 } from '../shared/api.ts'
 import type { Eligibility, Range } from '../shared/constants.ts'
 
@@ -41,6 +43,23 @@ export const volumesQuery = (eligibility: Eligibility | null) =>
       const query = eligibility ? `?${new URLSearchParams({ eligibility })}` : ''
       return getJson<VolumeListResponse>(`/api/volumes${query}`, signal)
     },
+  })
+
+export const volumeQuery = (id: string) =>
+  queryOptions({
+    queryKey: ['volume', id],
+    queryFn: ({ signal }) =>
+      getJson<VolumeDetails>(`/api/volumes/${encodeURIComponent(id)}`, signal),
+  })
+
+export const volumeUtilizationQuery = (id: string, range: Range) =>
+  queryOptions({
+    queryKey: ['volume-utilization', id, { range }],
+    queryFn: ({ signal }) =>
+      getJson<VolumeUtilizationResponse>(
+        `/api/volumes/${encodeURIComponent(id)}/utilization?range=${range}`,
+        signal,
+      ),
   })
 
 /** Any Retry button recovers the whole page, not only the section it's in. */

@@ -4,19 +4,24 @@ import type {
   ApiErrorCode,
   ApiErrorResponse,
   FleetUtilizationResponse,
+  ReviewResponse,
   SummaryResponse,
   VolumeDetails,
   VolumeListResponse,
   VolumeUtilizationResponse,
 } from '../shared/api.ts'
 import { DEFAULT_RANGE, ELIGIBILITIES, RANGES } from '../shared/constants.ts'
+import { reviewRequestSchema } from '../shared/review.ts'
 import type { Volume } from '../shared/volume.ts'
 import { createStore } from './store.ts'
 
 const eligibilityParam = z.enum(ELIGIBILITIES).optional()
 const rangeParam = z.enum(RANGES).default(DEFAULT_RANGE)
 
-function fail(c: Context, status: 400 | 404 | 500, code: ApiErrorCode, message: string) {
+/** There's no sign-in, so every review is recorded as the demo account. */
+const REVIEWER = 'Automation'
+
+function fail(c: Context, status: 400 | 404 | 409 | 500, code: ApiErrorCode, message: string) {
   return c.json<ApiErrorResponse>({ error: { code, message } }, status)
 }
 
@@ -25,7 +30,12 @@ const invalidRange = (c: Context) =>
 
 const volumeNotFound = (c: Context) => fail(c, 404, 'not_found', 'This volume does not exist.')
 
-export function createApp({ volumes }: { volumes: Volume[] }) {
+interface AppOptions {
+  volumes: Volume[]
+  now?: () => Date
+}
+
+export function createApp({ volumes, now = () => new Date() }: AppOptions) {
   const store = createStore(volumes)
   const app = new Hono()
 
@@ -53,6 +63,23 @@ export function createApp({ volumes }: { volumes: Volume[] }) {
     return samples
       ? c.json<VolumeUtilizationResponse>({ range: range.data, samples })
       : volumeNotFound(c)
+  })
+
+  app.post('/api/volumes/:id/review', async (c) => {
+    const id = c.req.param('id')
+    if (!store.details(id)) return volumeNotFound(c)
+
+    // Malformed JSON becomes undefined, which the schema rejects like any other bad body.
+    const body: unknown = await c.req.json().catch(() => undefined)
+    const request = reviewRequestSchema.safeParse(body)
+    if (!request.success) return fail(c, 400, 'invalid_request', request.error.issues[0].message)
+
+    const result = store.review(id, { note: request.data.note, by: REVIEWER, at: now() })
+    if (result === 'not_found') return volumeNotFound(c)
+    if (result === 'already_reviewed') {
+      return fail(c, 409, 'already_reviewed', 'This volume has already been reviewed.')
+    }
+    return c.json<ReviewResponse>({ volume: result, summary: store.summary() })
   })
 
   app.get('/api/fleet/utilization', (c) => {

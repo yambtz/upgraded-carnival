@@ -1,0 +1,36 @@
+.footer {
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--border-shell);
+}
+
+.footer h3 {
+  margin: 0 0 6px;
+  font: 500 18px/1.3 var(--font-display);
+}
+
+.note {
+  max-height: 120px;
+  overflow: auto;
+  color: var(--text-table);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.record {
+  width: 100%;
+  margin-top: 12px;
+  border-spacing: 0;
+}
+
+.record th {
+  padding: 0 8px 6px 0;
+  border-bottom: 1px solid var(--border-control);
+  color: var(--text-secondary);
+  font-weight: 400;
+  text-align: left;
+}
+
+.record td {
+  padding: 6px 8px 0 0;
+  font-weight: 500;
+}

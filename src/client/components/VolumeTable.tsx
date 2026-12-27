@@ -14,11 +14,20 @@ const COLUMNS = [
 
 const SKELETON_ROWS = 8
 
-function Row({ volume }: { volume: VolumeRow }) {
+export type OpenVolume = (volumeId: string, opener: HTMLElement) => void
+
+function Row(props: { volume: VolumeRow; isOpen: boolean; onOpen: OpenVolume }) {
+  const { volume, isOpen, onOpen } = props
   return (
-    <tr>
+    <tr className={isOpen ? styles.open : undefined}>
       <td>
-        <button type="button" className={styles.volumeId}>
+        <button
+          type="button"
+          className={styles.volumeId}
+          aria-haspopup="dialog"
+          aria-current={isOpen || undefined}
+          onClick={(event) => onOpen(volume.id, event.currentTarget)}
+        >
           {volume.id}
         </button>
         <div className={styles.name}>{volume.name ?? 'No Name tag'}</div>
@@ -57,8 +66,15 @@ function SkeletonRow() {
   )
 }
 
-/** Shows skeleton rows while `volumes` is undefined. */
-export function VolumeTable({ volumes }: { volumes: VolumeRow[] | undefined }) {
+interface VolumeTableProps {
+  /** Undefined while loading, which shows skeleton rows. */
+  volumes: VolumeRow[] | undefined
+  /** The volume shown in the drawer, if any. */
+  openVolumeId: string | null
+  onOpen: OpenVolume
+}
+
+export function VolumeTable({ volumes, openVolumeId, onOpen }: VolumeTableProps) {
   return (
     <div className={styles.scroller} role="region" aria-label="Volumes" tabIndex={0}>
       <table className={styles.table}>
@@ -78,7 +94,14 @@ export function VolumeTable({ volumes }: { volumes: VolumeRow[] | undefined }) {
         </thead>
         <tbody aria-hidden={volumes === undefined}>
           {volumes
-            ? volumes.map((volume) => <Row key={volume.id} volume={volume} />)
+            ? volumes.map((volume) => (
+                <Row
+                  key={volume.id}
+                  volume={volume}
+                  isOpen={volume.id === openVolumeId}
+                  onOpen={onOpen}
+                />
+              ))
             : Array.from({ length: SKELETON_ROWS }, (_, i) => <SkeletonRow key={i} />)}
         </tbody>
       </table>

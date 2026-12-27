@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { DEFAULT_RANGE, type Range } from '../../shared/constants.ts'
 import { fleetUtilizationQuery, summaryQuery, useRetryFailed } from '../queries.ts'
-import { ChartPanel } from './ChartPanel.tsx'
 import styles from './FleetUtilization.module.css'
 import { LoadError } from './Message.tsx'
 import { RangeSelect } from './Select.tsx'
+import { UtilizationCharts } from './UtilizationCharts.tsx'
 
 const PANEL_HEIGHT = 180
 
@@ -51,8 +51,7 @@ export function FleetUtilization() {
         <LoadError title="Couldn't load utilization" error={error} onRetry={retry} />
       ) : (
         <div className={styles.panels}>
-          <ChartPanel metric="utilization" samples={utilization?.points} height={PANEL_HEIGHT} />
-          <ChartPanel metric="usage" samples={utilization?.points} height={PANEL_HEIGHT} />
+          <UtilizationCharts samples={utilization?.points} height={PANEL_HEIGHT} />
         </div>
       )}
     </section>

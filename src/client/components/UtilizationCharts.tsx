@@ -9,7 +9,7 @@ import {
 } from 'recharts'
 import type { UtilizationSample } from '../../shared/volume.ts'
 import { formatDateTime, formatGiB, formatNumber, formatPercent, formatTime } from '../format.ts'
-import styles from './ChartPanel.module.css'
+import styles from './UtilizationCharts.module.css'
 
 const METRICS = {
   utilization: {
@@ -54,7 +54,7 @@ function chartTextAlternative(metric: Metric, points: Point[]) {
   return (
     `${metric.title}: latest value ${metric.format(latest.value)}. ` +
     `Between ${metric.format(Math.min(...values))} and ${metric.format(Math.max(...values))} ` +
-    `from ${formatDateTime(first.time)} to ${formatDateTime(latest.time)}.`
+    `from ${formatDateTime(first.time)} to ${formatDateTime(latest.time)} UTC.`
   )
 }
 
@@ -96,7 +96,7 @@ function Chart({ metric, points }: { metric: Metric; points: Point[] }) {
             return (
               <div className={styles.tooltip}>
                 <strong>{metric.format(point.value)}</strong>
-                {formatDateTime(point.time)}
+                {formatDateTime(point.time)} UTC
               </div>
             )
           }}
@@ -121,7 +121,7 @@ interface ChartPanelProps {
   height: number
 }
 
-export function ChartPanel({ metric: name, samples, height }: ChartPanelProps) {
+function ChartPanel({ metric: name, samples, height }: ChartPanelProps) {
   const metric = METRICS[name]
   const points = samples?.map((sample) => ({
     time: Date.parse(sample.at),
@@ -150,5 +150,15 @@ export function ChartPanel({ metric: name, samples, height }: ChartPanelProps) {
         </div>
       )}
     </figure>
+  )
+}
+
+/** The Utilization and Usage panels, laid out by the parent. */
+export function UtilizationCharts(props: Omit<ChartPanelProps, 'metric'>) {
+  return (
+    <>
+      <ChartPanel metric="utilization" {...props} />
+      <ChartPanel metric="usage" {...props} />
+    </>
   )
 }

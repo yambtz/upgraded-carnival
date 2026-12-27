@@ -14,6 +14,16 @@ const date = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 })
 
+export const MISSING = 'N/A'
+
+/** Formats a value, or shows "N/A" when the API has none. */
+export function orMissing<T extends string | number>(
+  value: T | null,
+  format: (value: T) => string = String,
+) {
+  return value === null ? MISSING : format(value)
+}
+
 export const formatNumber = (value: number) => number.format(value)
 export const formatPercent = (value: number) => `${number.format(value)}%`
 export const formatGiB = (value: number) => `${number.format(value)} GiB`
@@ -21,6 +31,8 @@ export const formatGiB = (value: number) => `${number.format(value)} GiB`
 /** e.g. "12:00", in UTC. */
 export const formatTime = (at: string | number) => time.format(new Date(at))
 
-/** e.g. "11 Feb 2026, 12:00 UTC". Browsers join a combined date and time differently. */
-export const formatDateTime = (at: string | number) =>
-  `${date.format(new Date(at))}, ${formatTime(at)} UTC`
+/** e.g. "11 Feb 2026", in UTC. */
+export const formatDate = (at: string | number) => date.format(new Date(at))
+
+/** e.g. "11 Feb 2026, 12:00", in UTC. Browsers join a combined date and time differently. */
+export const formatDateTime = (at: string | number) => `${formatDate(at)}, ${formatTime(at)}`

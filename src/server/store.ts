@@ -8,6 +8,8 @@ import type { Eligibility, Range } from '../shared/constants.ts'
 import type { UtilizationSample, Volume } from '../shared/volume.ts'
 import { fleetUtilization, latestSampleTime, samplesInRange } from './utilization.ts'
 
+type ReviewFailure = 'not_found' | 'already_reviewed'
+
 function toRow(volume: Volume): VolumeRow {
   return {
     id: volume.id,
@@ -31,6 +33,21 @@ export function createStore(initialVolumes: Volume[]) {
   const byId = new Map(volumes.map((volume) => [volume.id, volume]))
 
   return {
+    /**
+     * Reviews a volume once. The check and the write are one synchronous step,
+     * so only one of two simultaneous requests can succeed.
+     */
+    review(id: string, review: { note: string; by: string; at: Date }): VolumeDetails | ReviewFailure {
+      const volume = byId.get(id)
+      if (!volume) return 'not_found'
+      if (volume.reviewed) return 'already_reviewed'
+      volume.reviewed = true
+      volume.reviewNote = review.note
+      volume.reviewedBy = review.by
+      volume.reviewedAt = review.at.toISOString()
+      return toDetails(volume)
+    },
+
     summary(): SummaryResponse {
       const byEligibility: Record<Eligibility, number> = {
         Supported: 0,

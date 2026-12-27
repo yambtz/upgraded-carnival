@@ -4,7 +4,7 @@ import type { Eligibility } from '../../shared/constants.ts'
 import { summaryQuery, useRetryFailed, volumesQuery } from '../queries.ts'
 import { LoadError, Message } from './Message.tsx'
 import styles from './VolumeResults.module.css'
-import { VolumeTable } from './VolumeTable.tsx'
+import { VolumeTable, type OpenVolume } from './VolumeTable.tsx'
 
 function NoVolumes({ eligibility }: { eligibility: Eligibility | null }) {
   return eligibility ? (
@@ -19,7 +19,13 @@ function resultText(total: number | undefined) {
   return total === 0 ? '0 volumes' : `1 - ${total} out of ${total} volumes`
 }
 
-export function VolumeResults({ eligibility }: { eligibility: Eligibility | null }) {
+interface VolumeResultsProps {
+  eligibility: Eligibility | null
+  openVolumeId: string | null
+  onOpenVolume: OpenVolume
+}
+
+export function VolumeResults({ eligibility, openVolumeId, onOpenVolume }: VolumeResultsProps) {
   const cardRef = useRef<HTMLElement>(null)
   const retryFailed = useRetryFailed()
   const summary = useQuery(summaryQuery)
@@ -48,7 +54,7 @@ export function VolumeResults({ eligibility }: { eligibility: Eligibility | null
       ) : list?.total === 0 ? (
         <NoVolumes eligibility={eligibility} />
       ) : (
-        <VolumeTable volumes={list?.volumes} />
+        <VolumeTable volumes={list?.volumes} openVolumeId={openVolumeId} onOpen={onOpenVolume} />
       )}
       <p className={styles.result} role="status">
         {error ? null : resultText(list?.total)}

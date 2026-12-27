@@ -38,7 +38,17 @@ export interface FleetUtilizationResponse {
   totalVolumes: number
 }
 
-export type ApiErrorCode = 'invalid_request' | 'not_found' | 'internal_error'
+/** The summary is included so the totals still come from the server after a save. */
+export interface ReviewResponse {
+  volume: VolumeDetails
+  summary: SummaryResponse
+}
+
+export type ApiErrorCode =
+  | 'invalid_request'
+  | 'not_found'
+  | 'already_reviewed'
+  | 'internal_error'
 
 export interface ApiErrorResponse {
   error: { code: ApiErrorCode; message: string }
