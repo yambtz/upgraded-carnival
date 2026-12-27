@@ -52,7 +52,7 @@ The server creates the app from injected inputs: `createApp({ volumes, now })`. 
 | `GET /api/volumes/:id` | Full details and review, without history | 404 |
 | `GET /api/volumes/:id/utilization?range=3h\|24h` | Samples in range | 400, 404 |
 | `GET /api/fleet/utilization?range=3h\|24h` | Points, volumes covered, total volumes | 400 |
-| `POST /api/volumes/:id/review` with `{ note }` | Updated volume | 400 invalid note or JSON, 404, 409 already reviewed |
+| `POST /api/volumes/:id/review` with `{ note }` | Updated volume and summary | 400 invalid note or JSON, 404, 409 already reviewed |
 
 Errors share one shape: `{ error: { code, message } }`. Client-supplied `reviewedBy` and `reviewedAt` are ignored.
 
@@ -67,7 +67,7 @@ Errors share one shape: `{ error: { code, message } }`. Client-supplied `reviewe
 | D5 | Show `usedGiB` and `utilizationPct` as supplied, not derived from history | They differ slightly in the fixture, for example 737 and 737.3 GiB |
 | D6 | Fleet averages show one decimal; volume percentages show as supplied | The latest average is 36.1%, and rounding would hide small movements |
 | D7 | Last attached shows the date; review Start Time shows date and time, both UTC | The spec only asks for dates, but a column called Start Time needs a time |
-| D8 | If a save response is lost and the retry returns 409, reload and show the saved review | The first attempt may have succeeded |
+| D8 | If a save returns 409, reload and show the saved review. If its note differs from the one typed, show the typed note above it | The first attempt may have succeeded with its reply lost, or someone else reviewed first, and then the typed note shouldn't just vanish |
 | D9 | The table scrolls inside its card, which takes the rest of the screen: at least about 235 px, at most the height of its rows | The spec sets no height. With the charts in place, this is what just fits at 1440 x 900 without a page-level scrollbar |
 | D10 | Units such as GiB use the secondary text color, not the spec's muted gray | The muted gray has a contrast of 2.71:1; 4.5:1 is the usual minimum |
 | D11 | Each component fetches its own data and shows its own error; any Retry reloads everything that failed. If the summary failed too, as when the server is down, the charts are left out so there's only one error | A failed range change shouldn't hide a table that loaded |
@@ -174,5 +174,6 @@ O4 adds a stored value beyond the core's "save only" list, so it stays out until
 | S2 | Done |
 | S3 | Done |
 | S4 | Done |
-| S5 and S6 | Not started |
+| S5 | Done |
+| S6 | Not started |
 | S7 to S9 | Not started, waiting for the core gate |

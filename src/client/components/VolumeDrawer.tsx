@@ -1,10 +1,10 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
-import { useRef, useState, type RefObject } from 'react'
+import { Fragment, useRef, useState, type RefObject } from 'react'
 import { useRetryFailed, volumeQuery } from '../queries.ts'
 import { LoadError } from './Message.tsx'
-import { SavedReview } from './SavedReview.tsx'
+import { ReviewPanel } from './ReviewPanel.tsx'
 import styles from './VolumeDrawer.module.css'
 import { VolumeInfo } from './VolumeInfo.tsx'
 import { VolumeUtilization } from './VolumeUtilization.tsx'
@@ -58,26 +58,27 @@ export function VolumeDrawer({ volumeId, onClose, openerRef }: VolumeDrawerProps
               <X size={20} aria-hidden />
             </Dialog.Close>
           </header>
-          {/* A new key per volume resets the scroll position and the time range. */}
-          <div
-            key={volumeId}
-            ref={bodyRef}
-            className={styles.body}
-            role="region"
-            aria-label="Volume details"
-            aria-busy={!volume && !isLoadingError}
-            tabIndex={0}
-          >
-            {isLoadingError ? (
-              <LoadError title="Couldn't load this volume" error={error} onRetry={retry} />
-            ) : (
-              <>
-                <VolumeInfo volume={volume} />
-                <VolumeUtilization volumeId={volumeId} />
-              </>
-            )}
-          </div>
-          {volume?.reviewed && <SavedReview volume={volume} />}
+          {/* A new key per volume resets the scroll position, time range and unsaved note. */}
+          <Fragment key={volumeId}>
+            <div
+              ref={bodyRef}
+              className={styles.body}
+              role="region"
+              aria-label="Volume details"
+              aria-busy={!volume && !isLoadingError}
+              tabIndex={0}
+            >
+              {isLoadingError ? (
+                <LoadError title="Couldn't load this volume" error={error} onRetry={retry} />
+              ) : (
+                <>
+                  <VolumeInfo volume={volume} />
+                  <VolumeUtilization volumeId={volumeId} />
+                </>
+              )}
+            </div>
+            {volume && <ReviewPanel volume={volume} />}
+          </Fragment>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

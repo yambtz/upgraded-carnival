@@ -1,0 +1,97 @@
+.panel {
+  flex: none;
+  max-height: 60%;
+  overflow: auto;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--border-shell);
+}
+
+.panel:focus-visible {
+  outline-offset: -2px;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.labelRow label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.count,
+.over,
+.hint {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.over {
+  color: var(--error);
+  font-weight: 500;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 14px/1.45 var(--font-body);
+  resize: vertical;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.input:read-only {
+  background: var(--surface-frame);
+  color: var(--text-secondary);
+}
+
+.error {
+  margin-top: 6px;
+  color: var(--error);
+}
+
+.hint {
+  margin: 6px 0 12px;
+}
+
+.submit {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--blue-hover);
+}
+
+.submit[aria-disabled='true'] {
+  background: var(--unsupported-fill);
+  color: var(--unsupported-text);
+  cursor: default;
+}
+
+.conflict {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--pending-fill);
+  color: var(--pending-text);
+  overflow-wrap: anywhere;
+}

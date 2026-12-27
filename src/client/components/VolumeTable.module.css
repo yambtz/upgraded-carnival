@@ -49,6 +49,10 @@
 
 .open {
   background: var(--surface-frame);
+}
+
+/* On the cell, because WebKit doesn't draw shadows on table rows. */
+.open td:first-child {
   box-shadow: inset 3px 0 var(--blue);
 }
 

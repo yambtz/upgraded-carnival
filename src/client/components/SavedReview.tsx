@@ -4,8 +4,8 @@ import styles from './SavedReview.module.css'
 
 export function SavedReview({ volume }: { volume: VolumeDetails }) {
   return (
-    <section className={styles.footer} aria-labelledby="saved-review">
-      <h3 id="saved-review">Saved review</h3>
+    <>
+      <h3 className={styles.title}>Saved review</h3>
       <p className={styles.note}>{orMissing(volume.reviewNote)}</p>
       <table className={styles.record}>
         <thead>
@@ -23,6 +23,6 @@ export function SavedReview({ volume }: { volume: VolumeDetails }) {
           </tr>
         </tbody>
       </table>
-    </section>
+    </>
   )
 }
