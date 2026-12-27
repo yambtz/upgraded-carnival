@@ -76,6 +76,7 @@ Errors share one shape: `{ error: { code, message } }`. Client-supplied `reviewe
 | D14 | On windows wider than 900 px the drawer doesn't block the page: clicking another Volume ID swaps its contents, and only Close or Escape dismisses it. Narrower windows keep it modal | A usability choice that departs from the spec's "as a modal": reviewing several volumes in a row is faster without closing the drawer each time. The brief allows either reading |
 | D15 | The supplied logo image replaces an Outfit wordmark | It's Datafy's real logo, with its own lettering |
 | D16 | A save that fails after the user has moved on shows a page message naming the volume. "Open and retry" brings back the note, and leaving that volume again discards it | The form that would show the error is gone, and D14 encourages moving on while a save is running |
+| D17 | Comparing reuses the drawer at 600px, with no eligibility notes, tags or review form. In its charts a line's color and dash mean the volume, not the metric. Changing the selection closes it | Two columns don't fit the spec's 428px. The brief asks for a side-by-side view, and reviewing stays a one-volume task |
 
 ## Core slices
 
@@ -155,7 +156,7 @@ They are independent in behavior but share the table and drawer, so we do them i
 
 | ID | Question | Recommendation |
 |---|---|---|
-| O1 | S7: does the selection survive a filter change? | Yes, with a visible "2 selected" bar and a clear action |
+| O1 | S7: does the selection survive a filter change? | Settled in S7: yes, with a visible "2 of 2 selected" count and a Clear action |
 | O2 | S8: can a plan be recorded before review, or changed later? | Only after review, as the brief describes; it can be changed |
 | O3 | S9: how much movement counts as a change? | 10 percentage points in either direction, to ignore normal variation |
 | O4 | S9: where does the "before" value come from? | Store the 24-hour average with the review. Existing history is too short to recalculate it later |
@@ -178,4 +179,5 @@ O4 adds a stored value beyond the core's "save only" list, so it stays out until
 | S4 | Done |
 | S5 | Done |
 | S6 | Done, core reviewed and fixed |
-| S7 to S9 | Not started, waiting for the core gate |
+| S7 | Done |
+| S8 to S9 | Not started |

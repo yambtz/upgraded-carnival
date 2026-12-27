@@ -1,0 +1,47 @@
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.count {
+  padding: 5px 10px;
+  border-radius: var(--radius-badge);
+  background: var(--selected);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.toolbar button {
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-control);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.compare {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.compare:hover {
+  background: var(--blue-hover);
+}
+
+.compare:disabled {
+  background: var(--unsupported-fill);
+  color: var(--unsupported-text);
+  cursor: default;
+}
+
+.clear {
+  background: none;
+  color: var(--blue);
+}
+
+.clear:hover {
+  background: var(--surface-frame);
+}

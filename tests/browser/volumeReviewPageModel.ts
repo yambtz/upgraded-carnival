@@ -10,6 +10,7 @@ export function volumeReviewPageModel(page: Page) {
     failedSave: failedSave(page),
     fleetUtilization: fleetUtilization(page),
     volumes: volumes(page),
+    compare: compare(page),
     drawer: drawer(page),
   }
 }
@@ -63,6 +64,7 @@ function volumes(page: Page) {
       const cells = results.getByRole('row').filter({ has: idButton }).getByRole('cell')
       return {
         idButton,
+        compareCheckbox: page.getByRole('checkbox', { name: `Select ${volumeId} to compare` }),
         eligibility: cells.nth(4),
         reviewStatus: cells.nth(6),
       }
@@ -70,15 +72,37 @@ function volumes(page: Page) {
   }
 }
 
+/** The controls that appear next to the filter once a volume is selected. */
+function compare(page: Page) {
+  return {
+    count: page.getByText(/^\d of 2 selected$/),
+    compareButton: page.getByRole('button', { name: 'Compare' }),
+    clearButton: page.getByRole('button', { name: 'Clear' }),
+  }
+}
+
 function drawer(page: Page) {
   const dialog = page.getByRole('dialog')
+  const comparison = dialog.getByRole('region', { name: 'Volume comparison' }).getByRole('table')
   const review = dialog.getByRole('region', { name: 'Review', exact: true })
   const reviewRecord = review.getByRole('table').getByRole('cell')
 
   return {
     title: dialog.getByRole('heading', { level: 2 }),
+    eligibilityNotesHeading: dialog.getByRole('heading', { name: 'Eligibility notes' }),
     eligibilityNotes: dialog.getByRole('list'),
-    utilizationChart: dialog.getByRole('img', { name: /^Utilization:/ }),
+    tagsHeading: dialog.getByRole('heading', { name: 'Volume tags' }),
+    utilizationChart: dialog.getByRole('img', { name: /^Utilization[:,]/ }),
+    comparison: {
+      /** The column headers, without the one above the detail names. */
+      volumes: comparison.getByRole('columnheader').filter({ hasText: 'vol-' }),
+      /** Both volumes' values for one detail. */
+      detail: (name: string) =>
+        comparison
+          .getByRole('row')
+          .filter({ has: page.getByRole('rowheader', { name, exact: true }) })
+          .getByRole('cell'),
+    },
     reviewForm: {
       note: review.getByLabel('Review note'),
       characterCount: review.getByText(/^\d+ \/ 500$/),

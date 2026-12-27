@@ -1,0 +1,49 @@
+.table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.table :is(th, td) {
+  height: 32px;
+  padding: 5px 12px 5px 0;
+  border-bottom: 1px solid var(--border-row);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* Keeps the volumes' names in view while their details scroll. */
+.table thead th {
+  position: sticky;
+  top: -16px;
+  z-index: 1;
+  padding: 12px 12px 8px 0;
+  border-bottom-color: var(--border-control);
+  background: var(--surface);
+  vertical-align: top;
+}
+
+.table :is(th, td):first-child {
+  width: 26%;
+}
+
+.table tbody th {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* Two lines at most, so a long name can't fill a small screen with the sticky header. */
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.placeholder {
+  width: 55%;
+  height: 12px;
+}

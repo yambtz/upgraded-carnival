@@ -56,6 +56,24 @@
   box-shadow: inset 3px 0 var(--blue);
 }
 
+.volume {
+  display: flex;
+  gap: 10px;
+}
+
+.select {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--selected);
+  cursor: pointer;
+}
+
+.select:disabled {
+  cursor: default;
+}
+
 .volumeId {
   padding: 0;
   border: 0;

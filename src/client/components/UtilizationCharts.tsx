@@ -32,9 +32,36 @@ const METRICS = {
 
 type Metric = (typeof METRICS)[keyof typeof METRICS]
 
+/** When comparing, a line's color stands for its volume. Dashes tell them apart without color. */
+const COMPARISON_LINES = [
+  { stroke: '#2151f5', strokeDasharray: undefined },
+  { stroke: '#0d2062', strokeDasharray: '5 4' },
+]
+
+/** One line on each chart. */
+export interface ChartSeries {
+  /** Names the line when there is more than one. */
+  label?: string
+  samples: UtilizationSample[]
+}
+
+/** One moment on the time axis, with each series' value if it has a sample then. */
 interface Point {
   time: number
-  value: number
+  values: (number | undefined)[]
+}
+
+function toPoints(metric: Metric, series: ChartSeries[]): Point[] {
+  const byTime = new Map<number, Point>()
+  series.forEach(({ samples }, index) => {
+    for (const sample of samples) {
+      const time = Date.parse(sample.at)
+      const point = byTime.get(time) ?? { time, values: series.map(() => undefined) }
+      point.values[index] = sample[metric.field]
+      byTime.set(time, point)
+    }
+  })
+  return [...byTime.values()].sort((a, b) => a.time - b.time)
 }
 
 const HOUR = 60 * 60 * 1000
@@ -47,18 +74,38 @@ function timeTicks(points: Point[]) {
   return points.map((point) => point.time).filter((time) => time % step === 0)
 }
 
-function chartTextAlternative(metric: Metric, points: Point[]) {
-  const values = points.map((point) => point.value)
-  const first = points[0]
-  const latest = points[points.length - 1]
+function chartTextAlternative(metric: Metric, series: ChartSeries[]) {
+  return series
+    .map(({ label, samples }) => {
+      const name = series.length > 1 ? `${metric.title}, ${label}` : metric.title
+      if (samples.length === 0) return `${name}: no data.`
+      const values = samples.map((sample) => sample[metric.field])
+      return (
+        `${name}: latest value ${metric.format(values[values.length - 1])}. ` +
+        `Between ${metric.format(Math.min(...values))} and ${metric.format(Math.max(...values))} ` +
+        `from ${formatDateTime(samples[0].at)} to ${formatDateTime(samples[samples.length - 1].at)} UTC.`
+      )
+    })
+    .join(' ')
+}
+
+/** A sample of a volume's line, to connect its name to the charts. */
+export function LineKey({ index }: { index: number }) {
   return (
-    `${metric.title}: latest value ${metric.format(latest.value)}. ` +
-    `Between ${metric.format(Math.min(...values))} and ${metric.format(Math.max(...values))} ` +
-    `from ${formatDateTime(first.time)} to ${formatDateTime(latest.time)} UTC.`
+    <svg width="18" height="8" aria-hidden className={styles.lineKey}>
+      <line x1="1" x2="17" y1="4" y2="4" strokeWidth="2" {...COMPARISON_LINES[index]} />
+    </svg>
   )
 }
 
-function Chart({ metric, points }: { metric: Metric; points: Point[] }) {
+interface ChartProps {
+  metric: Metric
+  series: ChartSeries[]
+  points: Point[]
+}
+
+function Chart({ metric, series, points }: ChartProps) {
+  const isComparison = series.length > 1
   return (
     <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 120 }}>
       <LineChart
@@ -96,20 +143,29 @@ function Chart({ metric, points }: { metric: Metric; points: Point[] }) {
             if (!active || !point) return null
             return (
               <div className={styles.tooltip}>
-                <strong>{metric.format(point.value)}</strong>
+                {point.values.map((value, index) => (
+                  <div key={series[index].label ?? index} className={styles.tooltipValue}>
+                    {isComparison && <LineKey index={index} />}
+                    <strong>{value === undefined ? 'No data' : metric.format(value)}</strong>
+                    {isComparison && series[index].label}
+                  </div>
+                ))}
                 {formatDateTime(point.time)} UTC
               </div>
             )
           }}
         />
-        <Line
-          dataKey="value"
-          type="linear"
-          stroke={metric.color}
-          strokeWidth={2}
-          dot={points.length === 1}
-          isAnimationActive={false}
-        />
+        {series.map(({ label, samples }, index) => (
+          <Line
+            key={label ?? index}
+            dataKey={(point: Point) => point.values[index]}
+            type="linear"
+            strokeWidth={2}
+            {...(isComparison ? COMPARISON_LINES[index] : { stroke: metric.color })}
+            dot={samples.length === 1}
+            isAnimationActive={false}
+          />
+        ))}
       </LineChart>
     </ResponsiveContainer>
   )
@@ -118,16 +174,13 @@ function Chart({ metric, points }: { metric: Metric; points: Point[] }) {
 interface ChartPanelProps {
   metric: keyof typeof METRICS
   /** Undefined while loading. */
-  samples: UtilizationSample[] | undefined
+  series: ChartSeries[] | undefined
   height: number
 }
 
-function ChartPanel({ metric: name, samples, height }: ChartPanelProps) {
+function ChartPanel({ metric: name, series, height }: ChartPanelProps) {
   const metric = METRICS[name]
-  const points = samples?.map((sample) => ({
-    time: Date.parse(sample.at),
-    value: sample[metric.field],
-  }))
+  const points = series && toPoints(metric, series)
 
   return (
     <figure className={styles.panel} style={{ height }}>
@@ -137,7 +190,18 @@ function ChartPanel({ metric: name, samples, height }: ChartPanelProps) {
         </span>
         <span className={styles.muted}>Times in UTC</span>
       </figcaption>
-      {!points ? (
+      {series && series.length > 1 && (
+        <ul className={styles.legend}>
+          {series.map(({ label, samples }, index) => (
+            <li key={label}>
+              <LineKey index={index} />
+              {label}
+              {samples.length === 0 && ' (no data)'}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!series || !points ? (
         <div className={styles.body}>
           <span className={`skeleton ${styles.skeleton}`} />
         </div>
@@ -146,8 +210,8 @@ function ChartPanel({ metric: name, samples, height }: ChartPanelProps) {
           <p className={styles.empty}>No Results</p>
         </div>
       ) : (
-        <div className={styles.body} role="img" aria-label={chartTextAlternative(metric, points)}>
-          <Chart metric={metric} points={points} />
+        <div className={styles.body} role="img" aria-label={chartTextAlternative(metric, series)}>
+          <Chart metric={metric} series={series} points={points} />
         </div>
       )}
     </figure>

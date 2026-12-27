@@ -2,7 +2,7 @@
 
 A one-screen app for a storage analyst: filter volumes by autoscaling eligibility, inspect one, and save a review note. A review never changes a volume's eligibility, AutoScale status or details, and nothing here touches AWS.
 
-React and Vite in the browser, a Hono API on Node, and in-memory storage. The behavior comes from [candidate-brief.md](./candidate-brief.md) and the visuals from [design-spec.md](./design-spec.md). [PLAN.md](./PLAN.md) has the full list of decisions (D1 to D16).
+React and Vite in the browser, a Hono API on Node, and in-memory storage. The behavior comes from [candidate-brief.md](./candidate-brief.md) and the visuals from [design-spec.md](./design-spec.md). [PLAN.md](./PLAN.md) has the full list of decisions (D1 to D17).
 
 ## Start
 
@@ -78,7 +78,7 @@ An agent wrote the code in small slices, and each slice was reviewed before the 
 
 ## Not done
 
-- The follow-up tasks: comparing volumes, planned actions and changed utilization.
+- Two of the follow-up tasks: planned actions and changed utilization. Comparing two volumes is built.
 - There's no sign-in, so every review is recorded as "Automation".
 - Nothing updates live. A second reviewer finds out about an existing review when they save, or when the page refetches.
 - More than one server would need a database, with the "already reviewed" check inside the write itself.

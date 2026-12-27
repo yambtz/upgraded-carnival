@@ -20,6 +20,10 @@
   animation: slide 0.2s ease-out;
 }
 
+.wide {
+  width: min(600px, 100vw);
+}
+
 .header {
   display: flex;
   align-items: flex-start;
@@ -34,7 +38,7 @@
   overflow-wrap: anywhere;
 }
 
-.name {
+.description {
   min-height: 19px;
   margin-top: 2px;
   color: var(--text-secondary);

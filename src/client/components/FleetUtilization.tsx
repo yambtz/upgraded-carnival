@@ -51,7 +51,10 @@ export function FleetUtilization() {
         <LoadError title="Couldn't load utilization" error={error} onRetry={retry} />
       ) : (
         <div className={styles.panels}>
-          <UtilizationCharts samples={utilization?.points} height={PANEL_HEIGHT} />
+          <UtilizationCharts
+            series={utilization && [{ samples: utilization.points }]}
+            height={PANEL_HEIGHT}
+          />
         </div>
       )}
     </section>

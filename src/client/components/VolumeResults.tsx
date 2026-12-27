@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
 import type { Eligibility } from '../../shared/constants.ts'
-import { RESULTS_ID } from '../focusVolume.ts'
+import { RESULTS_ID } from '../focus.ts'
 import { summaryQuery, useRetryFailed, volumesQuery } from '../queries.ts'
 import { LoadError, Message } from './Message.tsx'
 import styles from './VolumeResults.module.css'
-import { VolumeTable, type OpenVolume } from './VolumeTable.tsx'
+import { VolumeTable, type VolumeTableActions } from './VolumeTable.tsx'
 
 function NoVolumes({ eligibility }: { eligibility: Eligibility | null }) {
   return eligibility ? (
@@ -20,13 +20,11 @@ function resultText(total: number | undefined) {
   return total === 0 ? '0 volumes' : `1 - ${total} out of ${total} volumes`
 }
 
-interface VolumeResultsProps {
+interface VolumeResultsProps extends VolumeTableActions {
   eligibility: Eligibility | null
-  openVolumeId: string | null
-  onOpenVolume: OpenVolume
 }
 
-export function VolumeResults({ eligibility, openVolumeId, onOpenVolume }: VolumeResultsProps) {
+export function VolumeResults({ eligibility, ...actions }: VolumeResultsProps) {
   const cardRef = useRef<HTMLElement>(null)
   const retryFailed = useRetryFailed()
   const summary = useQuery(summaryQuery)
@@ -56,7 +54,7 @@ export function VolumeResults({ eligibility, openVolumeId, onOpenVolume }: Volum
       ) : list?.total === 0 ? (
         <NoVolumes eligibility={eligibility} />
       ) : (
-        <VolumeTable volumes={list?.volumes} openVolumeId={openVolumeId} onOpen={onOpenVolume} />
+        <VolumeTable volumes={list?.volumes} {...actions} />
       )}
       <p className={styles.result} role="status">
         {error ? null : resultText(list?.total)}

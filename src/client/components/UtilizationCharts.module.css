@@ -51,7 +51,31 @@
 }
 
 .tooltip strong {
-  display: block;
   font-size: 14px;
   font-weight: 600;
+}
+
+.tooltipValue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  list-style: none;
+}
+
+.lineKey {
+  flex: none;
+}
+
+.legend .lineKey {
+  margin-right: 6px;
 }

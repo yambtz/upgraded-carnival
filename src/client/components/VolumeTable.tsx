@@ -1,5 +1,5 @@
 import type { VolumeRow } from '../../shared/api.ts'
-import { volumeButtonId } from '../focusVolume.ts'
+import { volumeButtonId } from '../focus.ts'
 import { AutoscaleStatus, EligibilityBadge, InstanceId, Percent, ReviewStatus, Size } from './values.tsx'
 import styles from './VolumeTable.module.css'
 
@@ -15,24 +15,46 @@ const COLUMNS = [
 
 const SKELETON_ROWS = 8
 
-export type OpenVolume = (volumeId: string) => void
+/** What the user can do with a volume in the table, and which ones they have. */
+export interface VolumeTableActions {
+  /** The volume shown in the drawer, if any. */
+  openVolumeId: string | null
+  onOpenVolume: (volumeId: string) => void
+  /** Volumes picked for comparison, at most two. */
+  selectedIds: string[]
+  onToggleSelected: (volumeId: string) => void
+}
 
-function Row(props: { volume: VolumeRow; isOpen: boolean; onOpen: OpenVolume }) {
-  const { volume, isOpen, onOpen } = props
+function Row({ volume, ...actions }: VolumeTableActions & { volume: VolumeRow }) {
+  const { openVolumeId, onOpenVolume, selectedIds, onToggleSelected } = actions
+  const isOpen = volume.id === openVolumeId
+  const isSelected = selectedIds.includes(volume.id)
   return (
     <tr className={isOpen ? styles.open : undefined}>
       <td>
-        <button
-          type="button"
-          id={volumeButtonId(volume.id)}
-          className={styles.volumeId}
-          aria-haspopup="dialog"
-          aria-current={isOpen || undefined}
-          onClick={() => onOpen(volume.id)}
-        >
-          {volume.id}
-        </button>
-        <div className={styles.name}>{volume.name ?? 'No Name tag'}</div>
+        <div className={styles.volume}>
+          <input
+            type="checkbox"
+            className={styles.select}
+            aria-label={`Select ${volume.id} to compare`}
+            checked={isSelected}
+            disabled={!isSelected && selectedIds.length === 2}
+            onChange={() => onToggleSelected(volume.id)}
+          />
+          <div>
+            <button
+              type="button"
+              id={volumeButtonId(volume.id)}
+              className={styles.volumeId}
+              aria-haspopup="dialog"
+              aria-current={isOpen || undefined}
+              onClick={() => onOpenVolume(volume.id)}
+            >
+              {volume.id}
+            </button>
+            <div className={styles.name}>{volume.name ?? 'No Name tag'}</div>
+          </div>
+        </div>
       </td>
       <td>
         <InstanceId id={volume.instanceId} />
@@ -68,15 +90,12 @@ function SkeletonRow() {
   )
 }
 
-interface VolumeTableProps {
+interface VolumeTableProps extends VolumeTableActions {
   /** Undefined while loading, which shows skeleton rows. */
   volumes: VolumeRow[] | undefined
-  /** The volume shown in the drawer, if any. */
-  openVolumeId: string | null
-  onOpen: OpenVolume
 }
 
-export function VolumeTable({ volumes, openVolumeId, onOpen }: VolumeTableProps) {
+export function VolumeTable({ volumes, ...actions }: VolumeTableProps) {
   return (
     <div className={styles.scroller} role="region" aria-label="Volumes" tabIndex={0}>
       <table className={styles.table}>
@@ -96,14 +115,7 @@ export function VolumeTable({ volumes, openVolumeId, onOpen }: VolumeTableProps)
         </thead>
         <tbody aria-hidden={volumes === undefined}>
           {volumes
-            ? volumes.map((volume) => (
-                <Row
-                  key={volume.id}
-                  volume={volume}
-                  isOpen={volume.id === openVolumeId}
-                  onOpen={onOpen}
-                />
-              ))
+            ? volumes.map((volume) => <Row key={volume.id} volume={volume} {...actions} />)
             : Array.from({ length: SKELETON_ROWS }, (_, i) => <SkeletonRow key={i} />)}
         </tbody>
       </table>
