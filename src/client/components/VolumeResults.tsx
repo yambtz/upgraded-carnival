@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
 import type { Eligibility } from '../../shared/constants.ts'
+import { RESULTS_ID } from '../focusVolume.ts'
 import { summaryQuery, useRetryFailed, volumesQuery } from '../queries.ts'
 import { LoadError, Message } from './Message.tsx'
 import styles from './VolumeResults.module.css'
@@ -44,6 +45,7 @@ export function VolumeResults({ eligibility, openVolumeId, onOpenVolume }: Volum
   return (
     <section
       ref={cardRef}
+      id={RESULTS_ID}
       tabIndex={-1}
       className={styles.card}
       aria-label="Volume results"

@@ -4,17 +4,13 @@ import type { Page } from '@playwright/test'
  * Names for the parts of the Volume Review page, laid out as a user sees them.
  * Selectors belong here; what should be true of them belongs in the tests.
  */
-export class VolumeReviewPageModel {
-  readonly stats
-  readonly fleetUtilization
-  readonly volumes
-  readonly drawer
-
-  constructor(page: Page) {
-    this.stats = statCards(page)
-    this.fleetUtilization = fleetUtilization(page)
-    this.volumes = volumes(page)
-    this.drawer = drawer(page)
+export function volumeReviewPageModel(page: Page) {
+  return {
+    stats: statCards(page),
+    failedSave: failedSave(page),
+    fleetUtilization: fleetUtilization(page),
+    volumes: volumes(page),
+    drawer: drawer(page),
   }
 }
 
@@ -32,6 +28,16 @@ function statCards(page: Page) {
   }
 }
 
+/** The message about a review that failed to save after the user had moved on. */
+function failedSave(page: Page) {
+  const message = page.getByRole('alert').filter({ hasText: "wasn't saved" })
+  return {
+    message,
+    openButton: message.getByRole('button', { name: 'Open and retry' }),
+    discardButton: message.getByRole('button', { name: 'Discard note' }),
+  }
+}
+
 function fleetUtilization(page: Page) {
   const section = page.getByRole('region', { name: 'Utilization over time', exact: true })
   return {
@@ -45,6 +51,7 @@ function volumes(page: Page) {
   const loadError = results.getByRole('alert')
 
   return {
+    card: results,
     viewFilter: page.getByLabel('Volume view'),
     resultCount: results.getByRole('status'),
     loadError: {
@@ -74,11 +81,15 @@ function drawer(page: Page) {
     utilizationChart: dialog.getByRole('img', { name: /^Utilization:/ }),
     reviewForm: {
       note: review.getByLabel('Review note'),
+      characterCount: review.getByText(/^\d+ \/ 500$/),
       error: review.getByRole('alert'),
       /** Reads "Save review", "Saving…" or "Retry". */
       submitButton: review.getByRole('button'),
     },
     savedReview: {
+      panel: review,
+      /** Shown when someone else's review was saved first. */
+      conflict: review.getByRole('alert'),
       note: review
         .getByRole('heading', { name: 'Saved review' })
         .locator('xpath=following-sibling::p[1]'),

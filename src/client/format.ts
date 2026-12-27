@@ -7,12 +7,8 @@ const time = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 })
 
-const date = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+// en-US because British English shortens September to four letters.
+const month = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' })
 
 export const MISSING = 'N/A'
 
@@ -32,7 +28,10 @@ export const formatGiB = (value: number) => `${number.format(value)} GiB`
 export const formatTime = (at: string | number) => time.format(new Date(at))
 
 /** e.g. "11 Feb 2026", in UTC. */
-export const formatDate = (at: string | number) => date.format(new Date(at))
+export function formatDate(at: string | number) {
+  const date = new Date(at)
+  return `${date.getUTCDate()} ${month.format(date)} ${date.getUTCFullYear()}`
+}
 
-/** e.g. "11 Feb 2026, 12:00", in UTC. Browsers join a combined date and time differently. */
+/** e.g. "11 Feb 2026, 12:00", in UTC. */
 export const formatDateTime = (at: string | number) => `${formatDate(at)}, ${formatTime(at)}`

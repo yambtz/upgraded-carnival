@@ -1,4 +1,5 @@
 import type { VolumeRow } from '../../shared/api.ts'
+import { volumeButtonId } from '../focusVolume.ts'
 import { AutoscaleStatus, EligibilityBadge, InstanceId, Percent, ReviewStatus, Size } from './values.tsx'
 import styles from './VolumeTable.module.css'
 
@@ -14,7 +15,7 @@ const COLUMNS = [
 
 const SKELETON_ROWS = 8
 
-export type OpenVolume = (volumeId: string, opener: HTMLElement) => void
+export type OpenVolume = (volumeId: string) => void
 
 function Row(props: { volume: VolumeRow; isOpen: boolean; onOpen: OpenVolume }) {
   const { volume, isOpen, onOpen } = props
@@ -23,10 +24,11 @@ function Row(props: { volume: VolumeRow; isOpen: boolean; onOpen: OpenVolume }) 
       <td>
         <button
           type="button"
+          id={volumeButtonId(volume.id)}
           className={styles.volumeId}
           aria-haspopup="dialog"
           aria-current={isOpen || undefined}
-          onClick={(event) => onOpen(volume.id, event.currentTarget)}
+          onClick={() => onOpen(volume.id)}
         >
           {volume.id}
         </button>

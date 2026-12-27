@@ -1,4 +1,5 @@
 import { queryOptions, useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import type {
   ApiErrorResponse,
   FleetUtilizationResponse,
@@ -25,6 +26,10 @@ async function requestJson<T>(path: string, init: RequestInit): Promise<T> {
   try {
     response = await fetch(path, init)
   } catch (error) {
+    // Read from the signal, because browsers disagree on the error a timeout throws.
+    if (init.signal?.reason?.name === 'TimeoutError') {
+      throw new Error('The server took too long to reply.', { cause: error })
+    }
     if (init.signal?.aborted) throw error
     throw new Error("Can't reach the server.", { cause: error })
   }
@@ -78,18 +83,41 @@ export const volumeUtilizationQuery = (id: string, range: Range) =>
       ),
   })
 
+/** A save that failed after its form had closed, kept so the note isn't lost. */
+export interface FailedSave {
+  volumeId: string
+  note: string
+  error: Error
+}
+
+const SAVE_TIMEOUT_MS = 15_000
+
 /**
  * Saves a volume's review. The result reaches the table, drawer and totals even if
- * the drawer has closed or moved to another volume by the time it arrives.
+ * the drawer has closed or moved to another volume by the time it arrives. A failure
+ * that arrives that late goes to `onFailedAfterLeaving`, as the form can't show it.
  */
-export function useSaveReview(volumeId: string) {
+export function useSaveReview(
+  volumeId: string,
+  onFailedAfterLeaving: (failedSave: FailedSave) => void,
+) {
   const queryClient = useQueryClient()
   const mutationKey = ['review', volumeId]
+  const affectedKeys = [['volumes'], ['volume', volumeId], ['summary']]
+  const isMounted = useRef(false)
 
-  const refresh = () => {
-    for (const queryKey of [['volumes'], ['volume', volumeId], ['summary']]) {
-      void queryClient.invalidateQueries({ queryKey })
+  useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
     }
+  }, [])
+
+  // A reply requested before the save could otherwise arrive after it and undo it.
+  const cancelReads = () =>
+    Promise.all(affectedKeys.map((queryKey) => queryClient.cancelQueries({ queryKey })))
+  const refetchReads = () => {
+    for (const queryKey of affectedKeys) void queryClient.invalidateQueries({ queryKey })
   }
 
   const mutation = useMutation({
@@ -101,8 +129,10 @@ export function useSaveReview(volumeId: string) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(request),
+        signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
       }),
-    onSuccess: ({ volume, summary }) => {
+    onSuccess: async ({ volume, summary }) => {
+      await cancelReads()
       // Applied directly, because a failed background refresh would go unnoticed.
       queryClient.setQueryData(volumeQuery(volumeId).queryKey, volume)
       queryClient.setQueryData(summaryQuery.queryKey, summary)
@@ -114,11 +144,15 @@ export function useSaveReview(volumeId: string) {
           ),
         },
       )
-      refresh()
+      refetchReads()
     },
-    onError: (error) => {
+    onError: async (error, { note }) => {
+      if (!isMounted.current) onFailedAfterLeaving({ volumeId, note, error })
       // Already reviewed, perhaps by a save whose reply was lost: show what's stored.
-      if (error instanceof ApiError && error.status === 409) refresh()
+      if (error instanceof ApiError && error.status === 409) {
+        await cancelReads()
+        refetchReads()
+      }
     },
   })
 
@@ -127,9 +161,8 @@ export function useSaveReview(volumeId: string) {
     clearError: mutation.reset,
     // Counts saves from an earlier visit to this volume too, not only this form's.
     isSaving: useIsMutating({ mutationKey }) > 0,
-    save: (request: ReviewRequest, onSaved: () => void) => {
-      if (queryClient.isMutating({ mutationKey }) > 0) return
-      mutation.mutate(request, { onSuccess: onSaved })
+    save: (request: ReviewRequest) => {
+      if (queryClient.isMutating({ mutationKey }) === 0) mutation.mutate(request)
     },
   }
 }

@@ -63,7 +63,7 @@ function Chart({ metric, points }: { metric: Metric; points: Point[] }) {
     <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height: 120 }}>
       <LineChart
         data={points}
-        margin={{ top: 4, right: 18, bottom: 0, left: 0 }}
+        margin={{ top: 8, right: 18, bottom: 0, left: 0 }}
         accessibilityLayer={false}
       >
         <CartesianGrid stroke="#f1f2f4" vertical={false} />
@@ -82,6 +82,7 @@ function Chart({ metric, points }: { metric: Metric; points: Point[] }) {
         <YAxis
           domain={[0, 'auto']}
           tickCount={4}
+          interval={0}
           tickFormatter={metric.formatTick}
           tick={AXIS_TEXT}
           tickLine={false}

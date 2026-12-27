@@ -68,14 +68,18 @@ describe('saving a review', () => {
     { length: 500, status: 200 },
     { length: 501, status: 400 },
   ])('returns $status for a $length-character note, not counting outer spaces', async (row) => {
-    const note = `  ${'x'.repeat(row.length)}  `
-    expect((await setup().post(UNREVIEWED, JSON.stringify({ note }))).status).toBe(row.status)
+    for (const character of ['x', '🙂']) {
+      const note = `  ${character.repeat(row.length)}  `
+      const response = await setup().post(UNREVIEWED, JSON.stringify({ note }))
+      expect(response.status, character).toBe(row.status)
+    }
   })
 
   it.each([
     { sent: 'no note', body: '{}', message: 'Enter a review note.' },
     { sent: 'an empty note', body: '{"note":""}', message: 'Enter a review note.' },
     { sent: 'a blank note', body: '{"note":" \\n\\t "}', message: 'Enter a review note.' },
+    { sent: 'an invisible note', body: '{"note":"\\u200b\\u2060"}', message: 'Enter a review note.' },
     { sent: 'a number', body: '{"note":42}', message: 'The review note must be text.' },
     { sent: 'null', body: '{"note":null}', message: 'The review note must be text.' },
     { sent: 'an array body', body: '[]', message: 'The request must be a JSON object with a note.' },

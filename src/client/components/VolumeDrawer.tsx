@@ -1,8 +1,9 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { useQuery } from '@tanstack/react-query'
 import { X } from 'lucide-react'
-import { Fragment, useRef, useState, type RefObject } from 'react'
-import { useRetryFailed, volumeQuery } from '../queries.ts'
+import { Fragment, useRef, useState } from 'react'
+import { focusVolume } from '../focusVolume.ts'
+import { useRetryFailed, volumeQuery, type FailedSave } from '../queries.ts'
 import { LoadError } from './Message.tsx'
 import { ReviewPanel } from './ReviewPanel.tsx'
 import styles from './VolumeDrawer.module.css'
@@ -11,16 +12,18 @@ import { VolumeUtilization } from './VolumeUtilization.tsx'
 
 interface VolumeDrawerProps {
   volumeId: string
+  /** An earlier save of this volume's review that failed after the user had left. */
+  failedSave: FailedSave | undefined
+  onFailedAfterLeaving: (failedSave: FailedSave) => void
   onClose: () => void
-  /** The control that opened the drawer, focused again when it closes. */
-  openerRef: RefObject<HTMLElement | null>
 }
 
 /**
  * The page stays usable behind the drawer, so another Volume ID swaps its contents.
  * On narrow windows the drawer covers most of the page, so there it's modal.
  */
-export function VolumeDrawer({ volumeId, onClose, openerRef }: VolumeDrawerProps) {
+export function VolumeDrawer(props: VolumeDrawerProps) {
+  const { volumeId, failedSave, onFailedAfterLeaving, onClose } = props
   const [isModal] = useState(() => window.matchMedia('(max-width: 900px)').matches)
   const bodyRef = useRef<HTMLDivElement>(null)
   const retryFailed = useRetryFailed()
@@ -44,7 +47,7 @@ export function VolumeDrawer({ volumeId, onClose, openerRef }: VolumeDrawerProps
           onCloseAutoFocus={(event) => {
             // Radix only returns focus to its own trigger, which we don't use.
             event.preventDefault()
-            openerRef.current?.focus()
+            focusVolume(volumeId)
           }}
         >
           <div className={styles.header}>
@@ -77,7 +80,15 @@ export function VolumeDrawer({ volumeId, onClose, openerRef }: VolumeDrawerProps
                 </>
               )}
             </div>
-            {volume && <ReviewPanel volume={volume} />}
+            {volume && (
+              <ReviewPanel
+                // Starts over with the kept note if its save fails after the volume is reopened.
+                key={failedSave ? 'retry' : 'new'}
+                volume={volume}
+                failedSave={failedSave}
+                onFailedAfterLeaving={onFailedAfterLeaving}
+              />
+            )}
           </Fragment>
         </Dialog.Content>
       </Dialog.Portal>

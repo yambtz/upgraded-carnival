@@ -5,6 +5,9 @@ import { NOTE_MAX_LENGTH } from './constants.ts'
 
 const NOTE_REQUIRED = 'Enter a review note.'
 
+/** Anything but spaces, control characters and invisible ones such as zero-width spaces. */
+const VISIBLE_CHARACTER = /[^\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u
+
 export const reviewRequestSchema = z.object(
   {
     note: z
@@ -13,7 +16,7 @@ export const reviewRequestSchema = z.object(
           issue.input === undefined ? NOTE_REQUIRED : 'The review note must be text.',
       })
       .trim()
-      .min(1, NOTE_REQUIRED)
+      .regex(VISIBLE_CHARACTER, NOTE_REQUIRED)
       .max(NOTE_MAX_LENGTH, `Keep the review note to ${NOTE_MAX_LENGTH} characters or fewer.`),
   },
   'The request must be a JSON object with a note.',

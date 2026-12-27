@@ -1,9 +1,9 @@
-import { expect, test } from '@playwright/test'
-import { VolumeReviewPageModel } from './volumeReviewPageModel.ts'
+import { expect, test } from './test.ts'
+import { volumeReviewPageModel } from './volumeReviewPageModel.ts'
 
 test('reviews a volume, from filter to saved note', async ({ page }) => {
   const volumeId = 'vol-0a1b2c3d4e5f60718'
-  const { stats, volumes, drawer } = new VolumeReviewPageModel(page)
+  const { stats, volumes, drawer } = volumeReviewPageModel(page)
   const { reviewForm, savedReview } = drawer
   const row = volumes.row(volumeId)
 
@@ -46,7 +46,7 @@ test('reviews a volume, from filter to saved note', async ({ page }) => {
 })
 
 test('keeps the note and unreviewed status when a save fails', async ({ page }) => {
-  const { volumes, drawer } = new VolumeReviewPageModel(page)
+  const { volumes, drawer } = volumeReviewPageModel(page)
   const { reviewForm } = drawer
   const row = volumes.row('vol-03f9d2a6c81b47e05')
   await page.route('**/review', (route) => route.abort())
@@ -64,7 +64,7 @@ test('keeps the note and unreviewed status when a save fails', async ({ page }) 
 })
 
 test('recovers from a failed load with Retry', async ({ page }) => {
-  const { stats, fleetUtilization, volumes } = new VolumeReviewPageModel(page)
+  const { stats, fleetUtilization, volumes } = volumeReviewPageModel(page)
   await page.route('**/api/**', (route) => route.abort())
 
   await page.goto('/')

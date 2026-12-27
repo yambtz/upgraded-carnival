@@ -1,0 +1,40 @@
+.list {
+  position: sticky;
+  top: 76px;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  max-width: 660px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--error);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.message p {
+  flex: 1 1 280px;
+}
+
+.message button {
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--blue);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.message button:hover {
+  background: var(--surface-frame);
+}

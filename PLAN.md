@@ -73,7 +73,9 @@ Errors share one shape: `{ error: { code, message } }`. Client-supplied `reviewe
 | D11 | Each component fetches its own data and shows its own error; any Retry reloads everything that failed. If the summary failed too, as when the server is down, the charts are left out so there's only one error | A failed range change shouldn't hide a table that loaded |
 | D12 | Chart value axes start at 0 | Small movements would otherwise look dramatic. The trade-off is a flatter line |
 | D13 | The saved review sits in the drawer's fixed footer, where the review form goes for other volumes | It stays visible without scrolling past the charts, and saving replaces the form in place |
-| D14 | On windows wider than 900 px the drawer doesn't block the page: clicking another Volume ID swaps its contents, and only Close or Escape dismisses it. Narrower windows keep it modal | The spec says "modal", but the brief describes opening another volume while a note is unsaved, and the brief wins on behavior. It's also faster for reviewing several volumes |
+| D14 | On windows wider than 900 px the drawer doesn't block the page: clicking another Volume ID swaps its contents, and only Close or Escape dismisses it. Narrower windows keep it modal | A usability choice that departs from the spec's "as a modal": reviewing several volumes in a row is faster without closing the drawer each time. The brief allows either reading |
+| D15 | The supplied logo image replaces an Outfit wordmark | It's Datafy's real logo, with its own lettering |
+| D16 | A save that fails after the user has moved on shows a page message naming the volume. "Open and retry" brings back the note, and leaving that volume again discards it | The form that would show the error is gone, and D14 encourages moving on while a save is running |
 
 ## Core slices
 
@@ -113,7 +115,7 @@ A reusable chart panel, then the fleet section.
 Details, eligibility notes, tags, volume charts, saved review.
 
 - **A12** Shows every field in the brief, with missing values handled.
-- **A13** The Volume ID opens it by keyboard. Close and Escape return focus to that ID.
+- **A13** The Volume ID opens it by keyboard. Close and Escape return focus to that ID, or to the table card if a filter has removed it.
 - **A14** `vol-0c47e8b15a2d9f630` shows "No Results" in both panels.
 - **A15** Switching volume or range during a slow request never shows the previous data.
 - **Check:** keyboard-only pass; delayed responses.
@@ -122,11 +124,11 @@ Details, eligibility notes, tags, volume charts, saved review.
 
 Review endpoint, form, and updates across the page.
 
-- **A16** Trims the note and accepts 1 to 500 characters. Missing, non-string, blank and 501-character notes return 400.
+- **A16** Trims the note and accepts 1 to 500 characters, counting an emoji such as 🙂 as one. Missing, non-string, blank, invisible-only and 501-character notes return 400.
 - **A17** Repeat reviews return 409 and keep the original note. Of two simultaneous reviews, only one succeeds.
 - **A18** Only the review fields change; every other field stays identical.
 - **A19** After a save, the table, drawer and count update: 10 becomes 9. Refreshing the browser keeps the review.
-- **A20** Submission is disabled while saving. A failed save keeps the note and allows retry.
+- **A20** Submission is disabled while saving. A failed save keeps the note and allows retry, even if the user has moved to another volume. A save with no reply fails after 15 seconds.
 - **A21** Closing the drawer or clicking straight to another volume discards the draft. A save that finishes late never affects another volume's drawer.
 - **Check:** API tests, plus a browser pass through each reference state.
 - **From review:** return 400 for malformed JSON, which currently falls through to a 500. Update the table from the save response, because a failed background refresh is silent. Set `networkMode: 'always'` for saves too.
@@ -175,5 +177,5 @@ O4 adds a stored value beyond the core's "save only" list, so it stays out until
 | S3 | Done |
 | S4 | Done |
 | S5 | Done |
-| S6 | Done, core review in progress |
+| S6 | Done, core reviewed and fixed |
 | S7 to S9 | Not started, waiting for the core gate |
