@@ -30,11 +30,25 @@ describe('summary', () => {
 })
 
 describe('volume list', () => {
-  it('returns every volume in fixture order, without history', async () => {
+  it('returns every volume in fixture order', async () => {
     const { body } = await get<VolumeListResponse>('/api/volumes')
     expect(body.total).toBe(12)
     expect(body.volumes.map((v) => v.id)).toEqual(fixture.map((v) => v.id))
-    expect(body.volumes[0]).not.toHaveProperty('utilizationHistory')
+  })
+
+  it('returns only the table fields, with their real values', async () => {
+    const { body } = await get<VolumeListResponse>('/api/volumes')
+    expect(body.volumes.find((v) => v.id === 'vol-02d8f5b3a1e7c6940')).toEqual({
+      id: 'vol-02d8f5b3a1e7c6940',
+      name: null,
+      instanceId: 'i-06db6c20e2d97c3d2',
+      currentSizeGiB: 2,
+      utilizationPct: 55,
+      eligibility: 'Unsupported',
+      autoscaleStatus: 'Unsupported Volume Size',
+      reviewed: true,
+    })
+    expect(body.volumes[0]).toMatchObject({ name: 'orders-db-data', reviewed: false })
   })
 
   it.each([
@@ -99,6 +113,20 @@ describe('volume utilization', () => {
     )
     expect(status).toBe(200)
     expect(body.samples).toEqual([])
+  })
+
+  it('ends the range at the newest sample of any volume, not of this one', async () => {
+    const stopped = { at: '2026-01-01T01:00:00Z', utilizationPct: 20, usedGiB: 10 }
+    const recent = { at: '2026-01-01T10:00:00Z', utilizationPct: 40, usedGiB: 30 }
+    const volumes = [
+      { ...fixture[0], utilizationHistory: [stopped] },
+      { ...fixture[1], utilizationHistory: [recent] },
+    ]
+    const path = `/api/volumes/${fixture[0].id}/utilization`
+    const last3h = await get<VolumeUtilizationResponse>(path, volumes)
+    const last24h = await get<VolumeUtilizationResponse>(`${path}?range=24h`, volumes)
+    expect(last3h.body.samples).toEqual([])
+    expect(last24h.body.samples).toEqual([stopped])
   })
 })
 

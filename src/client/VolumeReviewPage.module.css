@@ -1,0 +1,75 @@
+.tabs {
+  margin: 24px 0 16px;
+  border-bottom: 1px solid var(--border-shell);
+}
+
+.tab {
+  display: inline-block;
+  margin-bottom: -1px;
+  padding: 0 4px 10px;
+  border-bottom: 2px solid var(--blue);
+  color: var(--blue);
+  font: 500 16px var(--font-display);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.filterLabel {
+  color: var(--text-secondary);
+}
+
+.select {
+  position: relative;
+}
+
+.select select {
+  height: 38px;
+  padding: 0 36px 0 12px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-weight: 500;
+  appearance: none;
+  cursor: pointer;
+}
+
+.select svg {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  pointer-events: none;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-weight: 500;
+}
+
+/* Takes the rest of the screen. The minimum leaves about 240px for the table card. */
+.results {
+  display: flex;
+  flex: 1 0 274px;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.footnote {
+  flex: none;
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}

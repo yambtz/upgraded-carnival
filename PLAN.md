@@ -68,6 +68,8 @@ Errors share one shape: `{ error: { code, message } }`. Client-supplied `reviewe
 | D6 | Fleet averages show one decimal; volume percentages show as supplied | The latest average is 36.1%, and rounding would hide small movements |
 | D7 | Last attached shows the date; review Start Time shows date and time, both UTC | The spec only asks for dates, but a column called Start Time needs a time |
 | D8 | If a save response is lost and the retry returns 409, reload and show the saved review | The first attempt may have succeeded |
+| D9 | The table scrolls inside its card, which takes the rest of the screen: at least about 240 px, at most the height of its rows | The spec sets no height. A small minimum avoids a second, page-level scrollbar on most windows. Revisit in S3, when the charts take about 300 px |
+| D10 | Units such as GiB use the secondary text color, not the spec's muted gray | The muted gray has a contrast of 2.71:1; 4.5:1 is the usual minimum |
 
 ## Core slices
 
@@ -123,10 +125,11 @@ Review endpoint, form, and updates across the page.
 - **A20** Submission is disabled while saving. A failed save keeps the note and allows retry.
 - **A21** Closing the drawer or opening another volume discards the draft. A save that finishes late never affects another volume's drawer.
 - **Check:** API tests, plus a browser pass through each reference state.
+- **From review:** return 400 for malformed JSON, which currently falls through to a 500. Update the table from the save response, because a failed background refresh is silent. Set `networkMode: 'always'` for saves too.
 
 ### S6. Core verification
 
-- **A22** A Playwright test covers filter, open, blank-note rejection, successful save, and refresh.
+- **A22** A Playwright test covers filter, open, blank-note rejection, successful save, and refresh, plus a failed load with Retry.
 - **A23** All ten reference states in the spec are checked, along with a narrow laptop width, keyboard focus and labels.
 - **A24** The README covers starting, testing, tradeoffs, unfinished work, and the agent decisions we checked or changed.
 
@@ -164,5 +167,6 @@ O4 adds a stored value beyond the core's "save only" list, so it stays out until
 | Slice | State |
 |---|---|
 | S1 | Done |
-| S2 to S6 | Not started |
+| S2 | Done |
+| S3 to S6 | Not started |
 | S7 to S9 | Not started, waiting for the core gate |

@@ -1,0 +1,90 @@
+.scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  scroll-padding-top: 52px;
+  /* A shadow at the bottom edge while there are more rows. The first layer
+     scrolls with the rows and covers the shadow once the last one is in view. */
+  background:
+    linear-gradient(transparent, var(--surface) 70%) bottom / 100% 40px no-repeat local,
+    linear-gradient(transparent, rgba(7, 16, 49, 0.14)) bottom / 100% 14px no-repeat scroll;
+}
+
+.scroller:focus-visible {
+  outline-offset: -2px;
+}
+
+.table {
+  width: 100%;
+  min-width: 960px;
+  border-spacing: 0;
+  table-layout: fixed;
+  color: var(--text-table);
+  font-weight: 500;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 44px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--border-control);
+  background: var(--surface);
+  font-weight: 600;
+  text-align: left;
+}
+
+.table td {
+  height: 58px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border-row);
+  overflow-wrap: anywhere;
+}
+
+.table :is(th, td):first-child {
+  padding-left: 20px;
+}
+
+.volumeId {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  text-align: left;
+  cursor: pointer;
+}
+
+.volumeId:hover {
+  color: var(--blue-hover);
+  text-decoration: underline;
+}
+
+.name {
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.skeleton {
+  display: block;
+  width: 70%;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--unsupported-fill);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

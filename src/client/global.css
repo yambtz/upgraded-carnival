@@ -1,0 +1,82 @@
+:root {
+  --font-body: 'Inter Variable', Inter, system-ui, sans-serif;
+  --font-display: 'Outfit Variable', Outfit, system-ui, sans-serif;
+
+  --surface: #ffffff;
+  --surface-frame: #f6f8fe;
+
+  --text: #071031;
+  --text-table: #181d1f;
+  --text-secondary: #5c6380;
+  --text-muted: #949eac;
+
+  --border-shell: #dce5f3;
+  --border-card: #d3dcfd;
+  --border-row: #f1f2f4;
+  --border-control: #dbdde4;
+
+  --blue: #2151f5;
+  --blue-hover: #4d74f7;
+  --chip-text: #1a41c4;
+  --chip-fill: #eaf0ff;
+
+  --supported-text: #0f7a47;
+  --supported-fill: #eafaf1;
+  --pending-text: #8a5a00;
+  --pending-fill: #fff1bd;
+  --unsupported-text: #5c6380;
+  --unsupported-fill: #eef1f8;
+  --reviewed: #0f7a47;
+  --error: #b42318;
+
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-badge: 6px;
+  --shadow-card: 0 4px 26px rgba(0, 0, 0, 0.09);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Keeps focused controls clear of the sticky top bar. */
+html {
+  scroll-padding-top: 76px;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-frame);
+  color: var(--text);
+  font: 400 14px/1.45 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

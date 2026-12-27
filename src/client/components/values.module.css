@@ -1,0 +1,60 @@
+.unit {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.chip {
+  display: inline-block;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--chip-fill);
+  color: var(--chip-text);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: var(--radius-badge);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.supported {
+  background: var(--supported-fill);
+  color: var(--supported-text);
+}
+
+.pending {
+  background: var(--pending-fill);
+  color: var(--pending-text);
+}
+
+.unsupported {
+  background: var(--unsupported-fill);
+  color: var(--unsupported-text);
+}
+
+.withIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.withIcon svg {
+  flex: none;
+}
+
+.infoIcon {
+  color: var(--text-muted);
+}
+
+.reviewed {
+  color: var(--reviewed);
+}
+
+.needsReview {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
