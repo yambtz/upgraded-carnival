@@ -26,11 +26,11 @@ export function VolumeUtilization({ volumeId }: { volumeId: string }) {
       ref={sectionRef}
       tabIndex={-1}
       className={styles.section}
-      aria-labelledby="volume-utilization"
+      aria-label="Volume utilization over time"
       aria-busy={!data && !isLoadingError}
     >
       <div className={styles.header}>
-        <h3 id="volume-utilization">Utilization over time</h3>
+        <h3>Utilization over time</h3>
         <RangeSelect label="Volume time range" value={range} onChange={setRange} />
       </div>
       {isLoadingError ? (

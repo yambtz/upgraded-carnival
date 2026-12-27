@@ -14,6 +14,8 @@ if (process.argv.includes('--serve-client')) {
   app.use('*', serveStatic({ root: './dist' }))
 }
 
-serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 8787 }, ({ port }) => {
+const port = Number(process.env.PORT ?? 8787)
+
+serve({ fetch: app.fetch, hostname: '127.0.0.1', port }, () => {
   console.log(`Volume Review server: http://127.0.0.1:${port}`)
 })

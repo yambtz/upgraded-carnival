@@ -47,7 +47,7 @@ export function VolumeDrawer({ volumeId, onClose, openerRef }: VolumeDrawerProps
             openerRef.current?.focus()
           }}
         >
-          <header className={styles.header}>
+          <div className={styles.header}>
             <div>
               <Dialog.Title className={styles.title}>{volumeId}</Dialog.Title>
               <Dialog.Description className={styles.name}>
@@ -57,7 +57,7 @@ export function VolumeDrawer({ volumeId, onClose, openerRef }: VolumeDrawerProps
             <Dialog.Close className={styles.close} aria-label="Close">
               <X size={20} aria-hidden />
             </Dialog.Close>
-          </header>
+          </div>
           {/* A new key per volume resets the scroll position, time range and unsaved note. */}
           <Fragment key={volumeId}>
             <div

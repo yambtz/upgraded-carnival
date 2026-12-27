@@ -175,5 +175,5 @@ O4 adds a stored value beyond the core's "save only" list, so it stays out until
 | S3 | Done |
 | S4 | Done |
 | S5 | Done |
-| S6 | Not started |
+| S6 | Done, core review in progress |
 | S7 to S9 | Not started, waiting for the core gate |
