@@ -1,33 +1,16 @@
-import { TriangleAlert } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useRef } from 'react'
-import type { VolumeListResponse } from '../../shared/api.ts'
 import type { Eligibility } from '../../shared/constants.ts'
+import { summaryQuery, useRetryFailed, volumesQuery } from '../queries.ts'
+import { LoadError, Message } from './Message.tsx'
 import styles from './VolumeResults.module.css'
 import { VolumeTable } from './VolumeTable.tsx'
 
-function LoadError({ error, onRetry }: { error: Error; onRetry: () => void }) {
-  return (
-    <div className={styles.message} role="alert">
-      <TriangleAlert size={28} className={styles.errorIcon} aria-hidden />
-      <h3>Couldn't load volumes</h3>
-      <p>{error.message}</p>
-      <button type="button" className={styles.retry} onClick={onRetry}>
-        Retry
-      </button>
-    </div>
-  )
-}
-
 function NoVolumes({ eligibility }: { eligibility: Eligibility | null }) {
-  return (
-    <div className={styles.message}>
-      <h3>{eligibility ? `No ${eligibility} volumes` : 'No volumes'}</h3>
-      <p>
-        {eligibility
-          ? 'Choose another volume view to see more.'
-          : 'There are no volumes in this account yet.'}
-      </p>
-    </div>
+  return eligibility ? (
+    <Message title={`No ${eligibility} volumes`} text="Choose another volume view to see more." />
+  ) : (
+    <Message title="No volumes" text="There are no volumes in this account yet." />
   )
 }
 
@@ -36,21 +19,20 @@ function resultText(total: number | undefined) {
   return total === 0 ? '0 volumes' : `1 - ${total} out of ${total} volumes`
 }
 
-interface VolumeResultsProps {
-  /** Undefined while loading. */
-  list: VolumeListResponse | undefined
-  error: Error | null
-  eligibility: Eligibility | null
-  onRetry: () => void
-}
-
-export function VolumeResults({ list, error, eligibility, onRetry }: VolumeResultsProps) {
+export function VolumeResults({ eligibility }: { eligibility: Eligibility | null }) {
   const cardRef = useRef<HTMLElement>(null)
+  const retryFailed = useRetryFailed()
+  const summary = useQuery(summaryQuery)
+  const volumes = useQuery(volumesQuery(eligibility))
+
+  // The stat cards have no room for an error, so a failed summary is reported here too.
+  const error = [summary, volumes].find((query) => query.isLoadingError)?.error
+  const list = summary.isPending ? undefined : volumes.data
 
   function retry() {
     // The Retry button is about to disappear, so keep keyboard focus nearby.
     cardRef.current?.focus()
-    onRetry()
+    retryFailed()
   }
 
   return (
@@ -62,7 +44,7 @@ export function VolumeResults({ list, error, eligibility, onRetry }: VolumeResul
       aria-busy={!list && !error}
     >
       {error ? (
-        <LoadError error={error} onRetry={retry} />
+        <LoadError title="Couldn't load volumes" error={error} onRetry={retry} />
       ) : list?.total === 0 ? (
         <NoVolumes eligibility={eligibility} />
       ) : (

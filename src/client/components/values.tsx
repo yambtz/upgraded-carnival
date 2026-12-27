@@ -1,21 +1,21 @@
 import { Check, Info } from 'lucide-react'
 import type { Eligibility } from '../../shared/constants.ts'
+import { formatNumber, formatPercent } from '../format.ts'
 import styles from './values.module.css'
 
 const MISSING = 'N/A'
-const number = new Intl.NumberFormat('en-US')
 
 export function Size({ gib }: { gib: number | null }) {
   if (gib === null) return MISSING
   return (
     <>
-      {number.format(gib)} <span className={styles.unit}>GiB</span>
+      {formatNumber(gib)} <span className={styles.unit}>GiB</span>
     </>
   )
 }
 
 export function Percent({ value }: { value: number | null }) {
-  return value === null ? MISSING : `${number.format(value)}%`
+  return value === null ? MISSING : formatPercent(value)
 }
 
 export function InstanceId({ id }: { id: string | null }) {

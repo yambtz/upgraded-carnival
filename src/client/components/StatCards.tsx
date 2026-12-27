@@ -1,4 +1,5 @@
-import type { SummaryResponse } from '../../shared/api.ts'
+import { useQuery } from '@tanstack/react-query'
+import { summaryQuery } from '../queries.ts'
 import styles from './StatCards.module.css'
 
 function StatCard(props: { label: string; caption: string; value: number | undefined }) {
@@ -18,7 +19,8 @@ function StatCard(props: { label: string; caption: string; value: number | undef
   )
 }
 
-export function StatCards({ summary }: { summary: SummaryResponse | undefined }) {
+export function StatCards() {
+  const { data: summary } = useQuery(summaryQuery)
   return (
     <div className={styles.cards}>
       <StatCard label="Total volumes" caption="All volumes in account" value={summary?.total} />

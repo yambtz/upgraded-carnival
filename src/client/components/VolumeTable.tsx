@@ -50,7 +50,7 @@ function SkeletonRow() {
     <tr>
       {COLUMNS.map((column) => (
         <td key={column.label}>
-          <span className={styles.skeleton} />
+          <span className={`skeleton ${styles.placeholder}`} />
         </td>
       ))}
     </tr>

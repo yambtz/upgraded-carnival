@@ -68,8 +68,10 @@ Errors share one shape: `{ error: { code, message } }`. Client-supplied `reviewe
 | D6 | Fleet averages show one decimal; volume percentages show as supplied | The latest average is 36.1%, and rounding would hide small movements |
 | D7 | Last attached shows the date; review Start Time shows date and time, both UTC | The spec only asks for dates, but a column called Start Time needs a time |
 | D8 | If a save response is lost and the retry returns 409, reload and show the saved review | The first attempt may have succeeded |
-| D9 | The table scrolls inside its card, which takes the rest of the screen: at least about 240 px, at most the height of its rows | The spec sets no height. A small minimum avoids a second, page-level scrollbar on most windows. Revisit in S3, when the charts take about 300 px |
+| D9 | The table scrolls inside its card, which takes the rest of the screen: at least about 235 px, at most the height of its rows | The spec sets no height. With the charts in place, this is what just fits at 1440 x 900 without a page-level scrollbar |
 | D10 | Units such as GiB use the secondary text color, not the spec's muted gray | The muted gray has a contrast of 2.71:1; 4.5:1 is the usual minimum |
+| D11 | Each component fetches its own data and shows its own error; any Retry reloads everything that failed. If the summary failed too, as when the server is down, the charts are left out so there's only one error | A failed range change shouldn't hide a table that loaded |
+| D12 | Chart value axes start at 0 | Small movements would otherwise look dramatic. The trade-off is a flatter line |
 
 ## Core slices
 
@@ -168,5 +170,6 @@ O4 adds a stored value beyond the core's "save only" list, so it stays out until
 |---|---|
 | S1 | Done |
 | S2 | Done |
-| S3 to S6 | Not started |
+| S3 | Done |
+| S4 to S6 | Not started |
 | S7 to S9 | Not started, waiting for the core gate |

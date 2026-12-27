@@ -1,6 +1,11 @@
-import { queryOptions } from '@tanstack/react-query'
-import type { ApiErrorResponse, SummaryResponse, VolumeListResponse } from '../shared/api.ts'
-import type { Eligibility } from '../shared/constants.ts'
+import { queryOptions, useQueryClient } from '@tanstack/react-query'
+import type {
+  ApiErrorResponse,
+  FleetUtilizationResponse,
+  SummaryResponse,
+  VolumeListResponse,
+} from '../shared/api.ts'
+import type { Eligibility, Range } from '../shared/constants.ts'
 
 async function getJson<T>(path: string, signal: AbortSignal): Promise<T> {
   let response: Response
@@ -22,6 +27,13 @@ export const summaryQuery = queryOptions({
   queryFn: ({ signal }) => getJson<SummaryResponse>('/api/summary', signal),
 })
 
+export const fleetUtilizationQuery = (range: Range) =>
+  queryOptions({
+    queryKey: ['fleet-utilization', { range }],
+    queryFn: ({ signal }) =>
+      getJson<FleetUtilizationResponse>(`/api/fleet/utilization?range=${range}`, signal),
+  })
+
 export const volumesQuery = (eligibility: Eligibility | null) =>
   queryOptions({
     queryKey: ['volumes', { eligibility }],
@@ -30,3 +42,13 @@ export const volumesQuery = (eligibility: Eligibility | null) =>
       return getJson<VolumeListResponse>(`/api/volumes${query}`, signal)
     },
   })
+
+/** Any Retry button recovers the whole page, not only the section it's in. */
+export function useRetryFailed() {
+  const queryClient = useQueryClient()
+  return () =>
+    void queryClient.refetchQueries({
+      type: 'active',
+      predicate: (query) => query.state.status === 'error',
+    })
+}
