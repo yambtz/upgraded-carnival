@@ -9,7 +9,8 @@ import type {
   VolumeListResponse,
   VolumeUtilizationResponse,
 } from '../shared/api.ts'
-import type { Eligibility, Range } from '../shared/constants.ts'
+import type { Eligibility, PlannedAction, Range } from '../shared/constants.ts'
+import type { PlanRequest } from '../shared/plan.ts'
 import type { ReviewRequest } from '../shared/review.ts'
 
 export class ApiError extends Error {
@@ -83,14 +84,83 @@ export const volumeUtilizationQuery = (id: string, range: Range) =>
       ),
   })
 
-/** A save that failed after its form had closed, kept so the note isn't lost. */
-export interface FailedSave {
+/** A review that failed to save after its form had closed, kept so the note isn't lost. */
+export interface FailedReview {
+  type: 'review'
   volumeId: string
   note: string
   error: Error
 }
 
+/** A plan that failed to save after the user had left the volume. */
+export interface FailedPlan {
+  type: 'plan'
+  volumeId: string
+  action: PlannedAction | null
+  error: Error
+}
+
+export type FailedSave = FailedReview | FailedPlan
+
 const SAVE_TIMEOUT_MS = 15_000
+
+const sendJson = <T>(method: 'POST' | 'PUT', path: string, body: unknown) =>
+  requestJson<T>(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
+  })
+
+/** Updates everything on the page that shows this volume. */
+function useVolumeUpdates(volumeId: string) {
+  const queryClient = useQueryClient()
+  const affectedKeys = [['volumes'], ['volume', volumeId], ['summary']]
+
+  // A reply requested before the save could otherwise arrive after it and undo it.
+  const cancelReads = () =>
+    Promise.all(affectedKeys.map((queryKey) => queryClient.cancelQueries({ queryKey })))
+  const refetchReads = () => {
+    for (const queryKey of affectedKeys) void queryClient.invalidateQueries({ queryKey })
+  }
+
+  return {
+    showSaved: async (volume: VolumeDetails, summary?: SummaryResponse) => {
+      await cancelReads()
+      // Applied directly, because a failed background refresh would go unnoticed.
+      queryClient.setQueryData(volumeQuery(volumeId).queryKey, volume)
+      if (summary) queryClient.setQueryData(summaryQuery.queryKey, summary)
+      const { reviewed, plannedAction } = volume
+      queryClient.setQueriesData<VolumeListResponse>({ queryKey: ['volumes'] }, (list) =>
+        list && {
+          ...list,
+          volumes: list.volumes.map((row) =>
+            row.id === volumeId ? { ...row, reviewed, plannedAction } : row,
+          ),
+        },
+      )
+      refetchReads()
+    },
+    /** For when the server says this page is out of date. */
+    refresh: async () => {
+      await cancelReads()
+      refetchReads()
+    },
+  }
+}
+
+function useIsMounted() {
+  const isMounted = useRef(false)
+  useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+    }
+  }, [])
+  return isMounted
+}
+
+const isOutOfDate = (error: Error) => error instanceof ApiError && error.status === 409
 
 /**
  * Saves a volume's review. The result reaches the table, drawer and totals even if
@@ -103,56 +173,24 @@ export function useSaveReview(
 ) {
   const queryClient = useQueryClient()
   const mutationKey = ['review', volumeId]
-  const affectedKeys = [['volumes'], ['volume', volumeId], ['summary']]
-  const isMounted = useRef(false)
-
-  useEffect(() => {
-    isMounted.current = true
-    return () => {
-      isMounted.current = false
-    }
-  }, [])
-
-  // A reply requested before the save could otherwise arrive after it and undo it.
-  const cancelReads = () =>
-    Promise.all(affectedKeys.map((queryKey) => queryClient.cancelQueries({ queryKey })))
-  const refetchReads = () => {
-    for (const queryKey of affectedKeys) void queryClient.invalidateQueries({ queryKey })
-  }
+  const { showSaved, refresh } = useVolumeUpdates(volumeId)
+  const isMounted = useIsMounted()
 
   const mutation = useMutation({
     mutationKey,
     // Without this, a save made offline would wait and send itself later.
     networkMode: 'always',
     mutationFn: (request: ReviewRequest) =>
-      requestJson<ReviewResponse>(`/api/volumes/${encodeURIComponent(volumeId)}/review`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(request),
-        signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
-      }),
-    onSuccess: async ({ volume, summary }) => {
-      await cancelReads()
-      // Applied directly, because a failed background refresh would go unnoticed.
-      queryClient.setQueryData(volumeQuery(volumeId).queryKey, volume)
-      queryClient.setQueryData(summaryQuery.queryKey, summary)
-      queryClient.setQueriesData<VolumeListResponse>({ queryKey: ['volumes'] }, (list) =>
-        list && {
-          ...list,
-          volumes: list.volumes.map((row) =>
-            row.id === volumeId ? { ...row, reviewed: volume.reviewed } : row,
-          ),
-        },
-      )
-      refetchReads()
-    },
+      sendJson<ReviewResponse>(
+        'POST',
+        `/api/volumes/${encodeURIComponent(volumeId)}/review`,
+        request,
+      ),
+    onSuccess: ({ volume, summary }) => showSaved(volume, summary),
     onError: async (error, { note }) => {
-      if (!isMounted.current) onFailedAfterLeaving({ volumeId, note, error })
+      if (!isMounted.current) onFailedAfterLeaving({ type: 'review', volumeId, note, error })
       // Already reviewed, perhaps by a save whose reply was lost: show what's stored.
-      if (error instanceof ApiError && error.status === 409) {
-        await cancelReads()
-        refetchReads()
-      }
+      if (isOutOfDate(error)) await refresh()
     },
   })
 
@@ -164,6 +202,42 @@ export function useSaveReview(
     save: (request: ReviewRequest) => {
       if (queryClient.isMutating({ mutationKey }) === 0) mutation.mutate(request)
     },
+  }
+}
+
+/** Saves a volume's planned action. A late failure goes to `onFailedAfterLeaving`, as for reviews. */
+export function useSavePlan(
+  volumeId: string,
+  /** An earlier failure to report until the next save. */
+  failedPlan: FailedPlan | undefined,
+  onFailedAfterLeaving: (failedSave: FailedSave) => void,
+) {
+  const { showSaved, refresh } = useVolumeUpdates(volumeId)
+  const isMounted = useIsMounted()
+
+  const { mutate, status, variables, error } = useMutation({
+    // One at a time and in order, so the last choice is the one that's kept.
+    scope: { id: `plan-${volumeId}` },
+    networkMode: 'always',
+    mutationFn: (request: PlanRequest) =>
+      sendJson<VolumeDetails>('PUT', `/api/volumes/${encodeURIComponent(volumeId)}/plan`, request),
+    onSuccess: (volume) => showSaved(volume),
+    onError: async (error, { action }) => {
+      if (!isMounted.current) onFailedAfterLeaving({ type: 'plan', volumeId, action, error })
+      if (isOutOfDate(error)) await refresh()
+    },
+  })
+
+  return {
+    save: mutate,
+    /** The choice on its way to the server, if any. */
+    saving: status === 'pending' ? variables : undefined,
+    failed:
+      status === 'idle'
+        ? failedPlan
+        : status === 'error'
+          ? { action: variables.action, error }
+          : undefined,
   }
 }
 

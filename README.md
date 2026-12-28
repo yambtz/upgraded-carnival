@@ -2,7 +2,7 @@
 
 A one-screen app for a storage analyst: filter volumes by autoscaling eligibility, inspect one, and save a review note. A review never changes a volume's eligibility, AutoScale status or details, and nothing here touches AWS.
 
-React and Vite in the browser, a Hono API on Node, and in-memory storage. The behavior comes from [candidate-brief.md](./candidate-brief.md) and the visuals from [design-spec.md](./design-spec.md). [PLAN.md](./PLAN.md) has the full list of decisions (D1 to D17).
+React and Vite in the browser, a Hono API on Node, and in-memory storage. The behavior comes from [candidate-brief.md](./candidate-brief.md) and the visuals from [design-spec.md](./design-spec.md). [PLAN.md](./PLAN.md) has the full list of decisions (D1 to D21).
 
 ## Start
 
@@ -60,10 +60,11 @@ tests/        API tests, browser tests, extra fixtures
 - **Time ranges end at the newest sample**, not the real time, because the sample data stops at 11 Feb 2026 12:00 UTC. New reviews still get the real server time, so they're dated later than the samples.
 - **The drawer doesn't block the page** on windows wider than 900 px, although the spec says "as a modal". This is a usability choice: an analyst reviewing several volumes can click from one to the next without closing the drawer each time. The width is checked when the drawer opens; at 900 px or less it's modal, because it covers most of the page.
 - **A failed save is never silent.** If it fails after you've moved to another volume, a message names the volume and keeps the note for a retry.
+- **A planned action saves as soon as it's chosen**, with no confirmation, even for Delete volume. It's only a note and can be changed or cleared, and the page says that nothing was deleted. If two people plan the same volume, the last choice wins.
 - **The logo is the supplied image**, so its wordmark uses Datafy's own lettering instead of Outfit.
 - **The table scrolls inside its card.** At 1440 x 900 it shows just over two rows below the charts. On shorter windows the page scrolls too.
 - **Units are darker than the spec's gray**, which was hard to read. The spec's hover blue is also slightly below the usual contrast minimum (4.07:1 on buttons, where 4.5:1 is typical), and is unchanged.
-- **Recharts makes up much of the JavaScript**, about 220 KB compressed in total. That's fine locally; a deployed version could load the charts separately.
+- **Recharts makes up much of the JavaScript**, about 240 KB compressed in total. That's fine locally; a deployed version could load the charts separately.
 
 ## Working with a coding agent
 
@@ -78,7 +79,7 @@ An agent wrote the code in small slices, and each slice was reviewed before the 
 
 ## Not done
 
-- Two of the follow-up tasks: planned actions and changed utilization. Comparing two volumes is built.
+- One of the follow-up tasks: changed utilization. Comparing volumes and planned actions are built.
 - There's no sign-in, so every review is recorded as "Automation".
 - Nothing updates live. A second reviewer finds out about an existing review when they save, or when the page refetches.
 - More than one server would need a database, with the "already reviewed" check inside the write itself.

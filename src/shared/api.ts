@@ -13,6 +13,7 @@ export type VolumeRow = Pick<
   | 'eligibility'
   | 'autoscaleStatus'
   | 'reviewed'
+  | 'plannedAction'
 >
 
 export interface SummaryResponse {
@@ -48,6 +49,7 @@ export type ApiErrorCode =
   | 'invalid_request'
   | 'not_found'
   | 'already_reviewed'
+  | 'not_reviewed'
   | 'internal_error'
 
 export interface ApiErrorResponse {

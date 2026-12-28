@@ -95,6 +95,13 @@
   font-weight: 400;
 }
 
+.plan {
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .placeholder {
   width: 70%;
   height: 12px;

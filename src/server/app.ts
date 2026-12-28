@@ -11,6 +11,7 @@ import type {
   VolumeUtilizationResponse,
 } from '../shared/api.ts'
 import { DEFAULT_RANGE, ELIGIBILITIES, RANGES } from '../shared/constants.ts'
+import { planRequestSchema } from '../shared/plan.ts'
 import { reviewRequestSchema } from '../shared/review.ts'
 import type { Volume } from '../shared/volume.ts'
 import { createStore } from './store.ts'
@@ -29,6 +30,9 @@ const invalidRange = (c: Context) =>
   fail(c, 400, 'invalid_request', `Range must be one of: ${RANGES.join(', ')}.`)
 
 const volumeNotFound = (c: Context) => fail(c, 404, 'not_found', 'This volume does not exist.')
+
+/** Malformed JSON becomes undefined, which the schemas reject like any other bad body. */
+const readJson = (c: Context): Promise<unknown> => c.req.json().catch(() => undefined)
 
 interface AppOptions {
   volumes: Volume[]
@@ -69,9 +73,7 @@ export function createApp({ volumes, now = () => new Date() }: AppOptions) {
     const id = c.req.param('id')
     if (!store.details(id)) return volumeNotFound(c)
 
-    // Malformed JSON becomes undefined, which the schema rejects like any other bad body.
-    const body: unknown = await c.req.json().catch(() => undefined)
-    const request = reviewRequestSchema.safeParse(body)
+    const request = reviewRequestSchema.safeParse(await readJson(c))
     if (!request.success) return fail(c, 400, 'invalid_request', request.error.issues[0].message)
 
     const result = store.review(id, { note: request.data.note, by: REVIEWER, at: now() })
@@ -80,6 +82,24 @@ export function createApp({ volumes, now = () => new Date() }: AppOptions) {
       return fail(c, 409, 'already_reviewed', 'This volume has already been reviewed.')
     }
     return c.json<ReviewResponse>({ volume: result, summary: store.summary() })
+  })
+
+  app.put('/api/volumes/:id/plan', async (c) => {
+    const id = c.req.param('id')
+    if (!store.details(id)) return volumeNotFound(c)
+
+    const request = planRequestSchema.safeParse(await readJson(c))
+    if (!request.success) return fail(c, 400, 'invalid_request', request.error.issues[0].message)
+
+    const result = store.plan(id, request.data.action)
+    if (result === 'not_found') return volumeNotFound(c)
+    if (result === 'not_reviewed') {
+      return fail(c, 409, 'not_reviewed', 'Review this volume before planning an action.')
+    }
+    if (result === 'not_applicable') {
+      return fail(c, 400, 'invalid_request', "This action doesn't apply to this volume.")
+    }
+    return c.json<VolumeDetails>(result)
   })
 
   app.get('/api/fleet/utilization', (c) => {

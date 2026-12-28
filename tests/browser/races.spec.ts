@@ -86,7 +86,7 @@ test('a list requested before a save cannot undo it in the table', async ({ page
     await delivered
     await route.fulfill({ response }).catch(() => {})
   }, { times: 1 })
-  await volumes.viewFilter.selectOption('Supported')
+  await volumes.viewFilter.choose('Supported')
   await read
 
   await drawer.reviewForm.submitButton.click()
@@ -134,14 +134,14 @@ test('closing returns focus to the table after the filter changed', async ({ pag
   const row = volumes.row(FIRST)
 
   await row.idButton.click()
-  await volumes.viewFilter.selectOption('Supported')
+  await volumes.viewFilter.choose('Supported')
   await expect(volumes.resultCount).toHaveText('1 - 4 out of 4 volumes')
   await page.keyboard.press('Escape')
   await expect(drawer.title).toBeHidden()
   await expect(row.idButton).toBeFocused()
 
   await row.idButton.click()
-  await volumes.viewFilter.selectOption('Unsupported')
+  await volumes.viewFilter.choose('Unsupported')
   await expect(volumes.resultCount).toHaveText('1 - 5 out of 5 volumes')
   await page.keyboard.press('Escape')
   await expect(drawer.title).toBeHidden()

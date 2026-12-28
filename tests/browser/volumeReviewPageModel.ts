@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 /**
  * Names for the parts of the Volume Review page, laid out as a user sees them.
@@ -12,6 +12,20 @@ export function volumeReviewPageModel(page: Page) {
     volumes: volumes(page),
     compare: compare(page),
     drawer: drawer(page),
+  }
+}
+
+/** A dropdown, with its menu of options. */
+function dropdown(page: Page, control: Locator) {
+  const options = page.getByRole('listbox').getByRole('option')
+  return {
+    control,
+    options,
+    /** Matches the start, as options such as "Supported (4)" end with a count. */
+    async choose(name: string) {
+      await control.click()
+      await options.filter({ hasText: new RegExp(`^${name}`) }).click()
+    },
   }
 }
 
@@ -29,7 +43,7 @@ function statCards(page: Page) {
   }
 }
 
-/** The message about a review that failed to save after the user had moved on. */
+/** The message about a review or plan that failed to save after the user had moved on. */
 function failedSave(page: Page) {
   const message = page.getByRole('alert').filter({ hasText: "wasn't saved" })
   return {
@@ -53,7 +67,7 @@ function volumes(page: Page) {
 
   return {
     card: results,
-    viewFilter: page.getByLabel('Volume view'),
+    viewFilter: dropdown(page, page.getByRole('combobox', { name: 'Volume view' })),
     resultCount: results.getByRole('status'),
     loadError: {
       message: loadError,
@@ -66,7 +80,8 @@ function volumes(page: Page) {
         idButton,
         compareCheckbox: page.getByRole('checkbox', { name: `Select ${volumeId} to compare` }),
         eligibility: cells.nth(4),
-        reviewStatus: cells.nth(6),
+        reviewStatus: cells.nth(6).getByText(/^(Reviewed|Needs review)$/),
+        plan: cells.nth(6).getByText(/plan/i),
       }
     },
   }
@@ -119,6 +134,10 @@ function drawer(page: Page) {
         .locator('xpath=following-sibling::p[1]'),
       type: reviewRecord.nth(0),
       reviewedBy: reviewRecord.nth(1),
+    },
+    plan: {
+      action: dropdown(page, review.getByRole('combobox', { name: 'Planned action' })),
+      error: review.getByRole('alert'),
     },
   }
 }

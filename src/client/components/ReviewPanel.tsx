@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { VolumeDetails } from '../../shared/api.ts'
 import { NOTE_MAX_LENGTH } from '../../shared/constants.ts'
-import { ApiError, useSaveReview, type FailedSave } from '../queries.ts'
+import {
+  ApiError,
+  useSaveReview,
+  type FailedPlan,
+  type FailedReview,
+  type FailedSave,
+} from '../queries.ts'
+import { PlannedActionSelect } from './PlannedActionSelect.tsx'
 import styles from './ReviewPanel.module.css'
 import { SavedReview } from './SavedReview.tsx'
 
@@ -13,14 +20,16 @@ function focusIfLost(element: HTMLElement | null) {
 interface ReviewPanelProps {
   volume: VolumeDetails
   /** An earlier save to pick up again, with its note and error. */
-  failedSave: FailedSave | undefined
+  failedReview: FailedReview | undefined
+  failedPlan: FailedPlan | undefined
   onFailedAfterLeaving: (failedSave: FailedSave) => void
 }
 
-/** The drawer's footer: a form to review the volume once, then the saved review. */
-export function ReviewPanel({ volume, failedSave, onFailedAfterLeaving }: ReviewPanelProps) {
-  const [note, setNote] = useState(failedSave?.note ?? '')
-  const [earlierError, setEarlierError] = useState(failedSave?.error ?? null)
+/** The drawer's footer: a form to review the volume once, then the saved review and a plan. */
+export function ReviewPanel(props: ReviewPanelProps) {
+  const { volume, failedReview, failedPlan, onFailedAfterLeaving } = props
+  const [note, setNote] = useState(failedReview?.note ?? '')
+  const [earlierError, setEarlierError] = useState(failedReview?.error ?? null)
   const panelRef = useRef<HTMLElement>(null)
   const noteRef = useRef<HTMLTextAreaElement>(null)
   const wasReviewed = useRef(volume.reviewed)
@@ -42,8 +51,8 @@ export function ReviewPanel({ volume, failedSave, onFailedAfterLeaving }: Review
   }, [volume.reviewed])
 
   useEffect(() => {
-    if (failedSave) focusIfLost(noteRef.current)
-  }, [failedSave])
+    if (failedReview) focusIfLost(noteRef.current)
+  }, [failedReview])
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -61,6 +70,11 @@ export function ReviewPanel({ volume, failedSave, onFailedAfterLeaving }: Review
             </p>
           )}
           <SavedReview volume={volume} />
+          <PlannedActionSelect
+            volume={volume}
+            failedPlan={failedPlan}
+            onFailedAfterLeaving={onFailedAfterLeaving}
+          />
         </>
       ) : (
         <form onSubmit={submit} noValidate>

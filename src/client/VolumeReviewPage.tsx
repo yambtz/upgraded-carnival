@@ -93,7 +93,8 @@ export function VolumeReviewPage() {
           onToggleSelected={toggleSelected}
         />
         <p className={styles.footnote}>
-          Reviews don't change a volume's eligibility or AutoScale status, or anything in AWS.
+          Reviews and plans don't change a volume's eligibility or AutoScale status, or anything in
+          AWS.
         </p>
       </div>
 

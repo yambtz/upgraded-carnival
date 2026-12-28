@@ -16,10 +16,10 @@ test('compares two volumes side by side', async ({ page }) => {
   await expect(compare.compareButton).toBeDisabled()
 
   // The second volume is picked under another filter, so the first one's row is gone.
-  await volumes.viewFilter.selectOption('Pending Setup')
+  await volumes.viewFilter.choose('Pending Setup')
   await volumes.row(REVIEWED).compareCheckbox.check()
   await expect(compare.count).toHaveText('2 of 2 selected')
-  await volumes.viewFilter.selectOption('All Volumes')
+  await volumes.viewFilter.choose('All Volumes')
   await expect(volumes.row(ORDERS).compareCheckbox).toBeChecked()
   await expect(volumes.row(ML_CACHE).compareCheckbox).toBeDisabled()
 

@@ -11,7 +11,7 @@ test('reviews a volume, from filter to saved note', async ({ page }) => {
   await expect(volumes.resultCount).toHaveText('1 - 12 out of 12 volumes')
   await expect(stats.needsReview).toHaveText('10')
 
-  await volumes.viewFilter.selectOption('Supported')
+  await volumes.viewFilter.choose('Supported')
   await expect(volumes.resultCount).toHaveText('1 - 4 out of 4 volumes')
   await expect(stats.needsReview).toHaveText('10')
 

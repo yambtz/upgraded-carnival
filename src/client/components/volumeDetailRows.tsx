@@ -25,4 +25,5 @@ export const VOLUME_DETAIL_ROWS: {
   { label: 'Eligibility', render: (v) => <EligibilityBadge eligibility={v.eligibility} /> },
   { label: 'AutoScale status', render: (v) => <AutoscaleStatus status={v.autoscaleStatus} /> },
   { label: 'Review status', render: (v) => <ReviewStatus reviewed={v.reviewed} /> },
+  { label: 'Planned action', render: (v) => v.plannedAction ?? 'No plan recorded' },
 ]

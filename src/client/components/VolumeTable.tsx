@@ -73,6 +73,11 @@ function Row({ volume, ...actions }: VolumeTableActions & { volume: VolumeRow })
       </td>
       <td>
         <ReviewStatus reviewed={volume.reviewed} />
+        {volume.reviewed && (
+          <div className={styles.plan}>
+            {volume.plannedAction ? `Plan: ${volume.plannedAction}` : 'No plan recorded'}
+          </div>
+        )}
       </td>
     </tr>
   )

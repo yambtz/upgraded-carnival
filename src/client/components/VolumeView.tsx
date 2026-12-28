@@ -7,7 +7,7 @@ import { VolumeUtilization } from './VolumeUtilization.tsx'
 
 interface VolumeViewProps {
   volumeId: string
-  /** An earlier save of this volume's review that failed after the user had left. */
+  /** An earlier save for this volume that failed after the user had left. */
   failedSave: FailedSave | undefined
   onFailedAfterLeaving: (failedSave: FailedSave) => void
 }
@@ -15,6 +15,8 @@ interface VolumeViewProps {
 /** The drawer's contents for one volume. */
 export function VolumeView({ volumeId, failedSave, onFailedAfterLeaving }: VolumeViewProps) {
   const { data: volume, error, isLoadingError } = useQuery(volumeQuery(volumeId))
+  const failedReview = failedSave?.type === 'review' ? failedSave : undefined
+  const failedPlan = failedSave?.type === 'plan' ? failedSave : undefined
 
   return (
     <>
@@ -31,9 +33,10 @@ export function VolumeView({ volumeId, failedSave, onFailedAfterLeaving }: Volum
       {volume && (
         <ReviewPanel
           // Starts over with the kept note if its save fails after the volume is reopened.
-          key={failedSave ? 'retry' : 'new'}
+          key={failedReview ? 'retry' : 'new'}
           volume={volume}
-          failedSave={failedSave}
+          failedReview={failedReview}
+          failedPlan={failedPlan}
           onFailedAfterLeaving={onFailedAfterLeaving}
         />
       )}

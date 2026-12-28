@@ -3,25 +3,59 @@
   color: var(--text-secondary);
 }
 
-.control {
-  position: relative;
-}
-
-.control select {
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   height: 38px;
-  padding: 0 36px 0 12px;
+  padding: 0 12px;
   border: 1px solid var(--border-control);
   border-radius: var(--radius-control);
   background: var(--surface);
   font-weight: 500;
-  appearance: none;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.control svg {
-  position: absolute;
-  top: 50%;
-  right: 12px;
-  translate: 0 -50%;
-  pointer-events: none;
+.menu {
+  /* Above the drawer. */
+  z-index: 20;
+  min-width: var(--radix-select-trigger-width);
+  max-height: var(--radix-select-content-available-height);
+  overflow: hidden;
+  padding: 4px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.option[data-state='checked'] {
+  font-weight: 500;
+}
+
+.option[data-highlighted] {
+  outline: none;
+  background: var(--chip-fill);
+}
+
+.destructive {
+  color: var(--error);
+}
+
+.option svg {
+  display: block;
 }

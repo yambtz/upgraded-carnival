@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { ELIGIBILITIES } from './constants.ts'
+import { ELIGIBILITIES, PLANNED_ACTIONS } from './constants.ts'
 
 // Client code should only `import type` from this file, to keep Zod out of the bundle.
 
@@ -36,6 +36,8 @@ export const volumeSchema = z.object({
   reviewNote: z.string().nullable(),
   reviewedBy: z.string().nullable(),
   reviewedAt: timestamp.nullable(),
+  /** Null when no plan is recorded, as in the supplied fixture, which doesn't have this field. */
+  plannedAction: z.enum(PLANNED_ACTIONS).nullable().default(null),
   utilizationHistory: z.array(utilizationSampleSchema),
 })
 

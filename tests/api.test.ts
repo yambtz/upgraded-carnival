@@ -47,6 +47,7 @@ describe('volume list', () => {
       eligibility: 'Unsupported',
       autoscaleStatus: 'Unsupported Volume Size',
       reviewed: true,
+      plannedAction: null,
     })
     expect(body.volumes[0]).toMatchObject({ name: 'orders-db-data', reviewed: false })
   })

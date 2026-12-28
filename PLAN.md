@@ -53,6 +53,7 @@ The server creates the app from injected inputs: `createApp({ volumes, now })`. 
 | `GET /api/volumes/:id/utilization?range=3h\|24h` | Samples in range | 400, 404 |
 | `GET /api/fleet/utilization?range=3h\|24h` | Points, volumes covered, total volumes | 400 |
 | `POST /api/volumes/:id/review` with `{ note }` | Updated volume and summary | 400 invalid note or JSON, 404, 409 already reviewed |
+| `PUT /api/volumes/:id/plan` with `{ action }`, or `null` for no plan | Updated volume | 400 unknown action or one that doesn't apply, 404, 409 not reviewed yet |
 
 Errors share one shape: `{ error: { code, message } }`. Client-supplied `reviewedBy` and `reviewedAt` are ignored.
 
@@ -77,6 +78,10 @@ Errors share one shape: `{ error: { code, message } }`. Client-supplied `reviewe
 | D15 | The supplied logo image replaces an Outfit wordmark | It's Datafy's real logo, with its own lettering |
 | D16 | A save that fails after the user has moved on shows a page message naming the volume. "Open and retry" brings back the note, and leaving that volume again discards it | The form that would show the error is gone, and D14 encourages moving on while a save is running |
 | D17 | Comparing reuses the drawer at 600px, with no eligibility notes, tags or review form. In its charts a line's color and dash mean the volume, not the metric. Changing the selection closes it | Two columns don't fit the spec's 428px. The brief asks for a side-by-side view, and reviewing stays a one-volume task |
+| D18 | A plan is a dropdown that saves on choice. "No plan recorded" is an option, so a wrong choice can be undone. Delete volume is last and red, with "This is only a plan. The volume hasn't been deleted." and no confirmation dialog | Nothing is destroyed, and a dialog would suggest otherwise |
+| D19 | "Migrate to gp3" is hidden for volumes that are already gp3, and the server rejects it for them | It could never be a real plan. 8 of the 12 volumes are gp3 |
+| D20 | Only the action is stored, not who or when. The last save wins | The user is always "Automation", and a time beside "Delete volume" could read as when it ran. Unlike a review, a plan can be changed |
+| D21 | All dropdowns use Radix Select, from the same family as the drawer | They match and can be styled. With save-on-choice, arrow keys only move the highlight, and typing on a closed menu does nothing |
 
 ## Core slices
 
@@ -149,7 +154,7 @@ They are independent in behavior but share the table and drawer, so we do them i
 | Slice | Outcome | Main checks |
 |---|---|---|
 | S7. Compare volumes | Select two volumes and see them side by side | Selection stops at two; missing values show "N/A"; readable on a small screen; no score or winner |
-| S8. Planned action | Record intent: Keep as is, Enable AutoScale, Migrate to gp3, Delete volume | "No plan recorded" is explicit; review status and eligibility don't change; Delete needs confirmation and says nothing is deleted in AWS |
+| S8. Planned action | Record intent: Keep as is, Enable AutoScale, Migrate to gp3, Delete volume | "No plan recorded" is explicit; review status and eligibility don't change; Delete says that nothing is deleted in AWS |
 | S9. Changed utilization | Flag volumes whose 24-hour average has moved since their review | A separate fixture shows 12% to 70%; the drawer shows both values and the review time; eligibility doesn't change |
 
 ### Open questions, to settle when we reach each slice
@@ -157,7 +162,7 @@ They are independent in behavior but share the table and drawer, so we do them i
 | ID | Question | Recommendation |
 |---|---|---|
 | O1 | S7: does the selection survive a filter change? | Settled in S7: yes, with a visible "2 of 2 selected" count and a Clear action |
-| O2 | S8: can a plan be recorded before review, or changed later? | Only after review, as the brief describes; it can be changed |
+| O2 | S8: can a plan be recorded before review, or changed later? | Settled in S8: only after review, as the brief describes. It can be changed or cleared |
 | O3 | S9: how much movement counts as a change? | 10 percentage points in either direction, to ignore normal variation |
 | O4 | S9: where does the "before" value come from? | Store the 24-hour average with the review. Existing history is too short to recalculate it later |
 
@@ -180,4 +185,5 @@ O4 adds a stored value beyond the core's "save only" list, so it stays out until
 | S5 | Done |
 | S6 | Done, core reviewed and fixed |
 | S7 | Done |
-| S8 to S9 | Not started |
+| S8 | Done |
+| S9 | Not started |

@@ -4,11 +4,17 @@ import type {
   VolumeDetails,
   VolumeRow,
 } from '../shared/api.ts'
-import type { Eligibility, Range } from '../shared/constants.ts'
+import {
+  plannedActionsFor,
+  type Eligibility,
+  type PlannedAction,
+  type Range,
+} from '../shared/constants.ts'
 import type { UtilizationSample, Volume } from '../shared/volume.ts'
 import { fleetUtilization, latestSampleTime, samplesInRange } from './utilization.ts'
 
 type ReviewFailure = 'not_found' | 'already_reviewed'
+type PlanFailure = 'not_found' | 'not_reviewed' | 'not_applicable'
 
 function toRow(volume: Volume): VolumeRow {
   return {
@@ -20,6 +26,7 @@ function toRow(volume: Volume): VolumeRow {
     eligibility: volume.eligibility,
     autoscaleStatus: volume.autoscaleStatus,
     reviewed: volume.reviewed,
+    plannedAction: volume.plannedAction,
   }
 }
 
@@ -45,6 +52,16 @@ export function createStore(initialVolumes: Volume[]) {
       volume.reviewNote = review.note
       volume.reviewedBy = review.by
       volume.reviewedAt = review.at.toISOString()
+      return toDetails(volume)
+    },
+
+    /** Records what the analyst intends to do, or null for no plan. Changes nothing else. */
+    plan(id: string, action: PlannedAction | null): VolumeDetails | PlanFailure {
+      const volume = byId.get(id)
+      if (!volume) return 'not_found'
+      if (!volume.reviewed) return 'not_reviewed'
+      if (action && !plannedActionsFor(volume.volumeType).includes(action)) return 'not_applicable'
+      volume.plannedAction = action
       return toDetails(volume)
     },
 

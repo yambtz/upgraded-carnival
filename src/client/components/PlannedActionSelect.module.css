@@ -1,0 +1,26 @@
+.plan {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-row);
+}
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.control [role='status'],
+.hint {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.error {
+  margin-top: 8px;
+  color: var(--error);
+}
+
+.hint {
+  margin-top: 8px;
+}
